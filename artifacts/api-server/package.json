@@ -49,6 +49,7 @@
     "test:tap-in": "node ./test-portal.mjs tap-in",
     "test:student-ids": "node ./test-portal.mjs student-ids",
     "test:teacher-exams": "node ./test-portal.mjs teacher-exams",
+    "test:subject-teacher-results": "node ./test-portal.mjs subject-teacher-results",
     "test:funfair": "node ./test-portal.mjs portal-funfair"
   },
   "dependencies": {

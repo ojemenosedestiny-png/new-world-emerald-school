@@ -138,7 +138,7 @@ portalReportsRouter.get("/reports/manage", async (req, res) => {
   staffOnly(actor);
   const query = GetReportWorkspaceQueryParams.parse(req.query);
   const terms = await db.select().from(portalTerms).orderBy(desc(portalTerms.createdAt), desc(portalTerms.id));
-  const me = actor.role === "teacher" ? await teacherRecord(req.identity?.email) : undefined;
+  const me = actor.role === "teacher" ? await teacherRecord(actor.teacherId) : undefined;
   const taught = await subjectsTaught(me?.id);
   const visible = [...new Set([...actor.classIds, ...taught.map((t) => t.classId)])];
   const classes = await db.select().from(portalClasses).where(actor.role === "admin" ? undefined : inArray(portalClasses.id, visible.length ? visible : [-1])).orderBy(asc(portalClasses.name));
@@ -175,9 +175,13 @@ async function editableStudents(actor: PortalActor, ids: number[]) {
   return new Map(rows.map((r) => [r.id, r.classId]));
 }
 
-async function teacherRecord(email: string | null | undefined) {
-  if (!email) return undefined;
-  const [t] = await db.select().from(portalTeachers).where(and(eq(portalTeachers.email, email.trim().toLowerCase()), eq(portalTeachers.active, true)));
+/**
+ * The signed-in teacher's record, from the teacher the portal already signed in (their verified email), not the
+ * email in the session token: that can be missing or different, and then a subject teacher lost their subjects here.
+ */
+async function teacherRecord(teacherId: number | undefined) {
+  if (!teacherId) return undefined;
+  const [t] = await db.select().from(portalTeachers).where(and(eq(portalTeachers.id, teacherId), eq(portalTeachers.active, true)));
   return t;
 }
 
@@ -277,7 +281,7 @@ portalReportsRouter.post("/reports/manage", async (req, res) => {
       check(data && data.entries.length, "Scores required.");
       const [term] = await db.select().from(portalTerms).where(eq(portalTerms.id, data.termId));
       check(term, "Term not found.", 404);
-      const taughtIds = new Set((await subjectsTaught(actor.role === "teacher" ? (await teacherRecord(req.identity?.email))?.id : undefined)).map((t) => t.id));
+      const taughtIds = new Set((await subjectsTaught(actor.role === "teacher" ? actor.teacherId : undefined)).map((t) => t.id));
       const ownClass = (classId: number) => actor.role === "admin" || actor.classIds.includes(classId);
       const rows = await db.select({ id: portalStudents.id, classId: portalStudents.classId, active: portalStudents.active }).from(portalStudents).where(inArray(portalStudents.id, [...new Set(data.entries.map((e) => e.studentId))]));
       check(rows.length === new Set(data.entries.map((e) => e.studentId)).size && rows.every((r) => r.active), "One or more students were not found.", 404);
@@ -384,7 +388,7 @@ portalReportsRouter.post("/reports/manage", async (req, res) => {
       check(actor.role === "teacher", "The principal's signature is set in Result settings.", 403);
       const problem = signatureProblem(body.signature.image);
       check(!problem, problem ?? "");
-      const me = await teacherRecord(req.identity?.email);
+      const me = await teacherRecord(actor.teacherId);
       check(me, "Teacher not found.", 404);
       await db.update(portalTeachers).set({ signature: body.signature.image }).where(eq(portalTeachers.id, me.id));
       break;
@@ -414,7 +418,7 @@ portalReportsRouter.post("/reports/manage", async (req, res) => {
         check(d.scores.length > 0, "Enter scores before sending the results for approval.");
         let signature: string | null = null;
         if (actor.role === "teacher") {
-          signature = (await teacherRecord(req.identity?.email))?.signature ?? null;
+          signature = (await teacherRecord(actor.teacherId))?.signature ?? null;
           check(signature, "Add your signature first (Result settings, My signature), then send the results.");
         }
         await upsertWorkflow(w.termId, w.classId, { status: "review", teacherName: actor.name, teacherSignature: signature, submittedAt: new Date(), returnNote: "" });
