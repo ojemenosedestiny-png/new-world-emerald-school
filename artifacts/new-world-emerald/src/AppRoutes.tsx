@@ -1,8 +1,9 @@
-import { lazy, useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { Redirect, Route, Switch, useLocation } from "wouter";
 import { useAuth } from "@clerk/react";
 import Home from "@/pages/Home";
 import { RouteBoundary } from "@/components/RouteBoundary";
+import { festiveHidden, festiveMode, isFestiveSeason } from "@/components/festive/season";
 
 // Keep these imports at route boundaries, not in a shared barrel or layout:
 // the public homepage must not download the office and commerce tools.
@@ -27,6 +28,8 @@ const FunFair = lazy(() => import("@/pages/FunFair"));
 const FunFairTicket = lazy(() => import("@/pages/FunFairTicket"));
 const FunFairCheckin = lazy(() => import("@/pages/FunFairCheckin"));
 const NotFound = lazy(() => import("@/pages/not-found"));
+// Christmas decorations download only in season, on pages that show them.
+const Festive = lazy(() => import("@/components/festive/Festive"));
 
 /** The teacher link: signed-in staff go to their workspace; everyone else to staff sign-in, where a new email continues into creating the account. */
 function TeacherLink() {
@@ -45,7 +48,11 @@ export function AppRoutes() {
     if (!window.location.hash) window.scrollTo(0, 0);
   }, [location]);
 
+  const festive = isFestiveSeason() && !festiveHidden() ? festiveMode(location) : null;
+
   return (
+    <>
+    {festive && <Suspense fallback={null}><Festive key={festive} mode={festive} /></Suspense>}
     <RouteBoundary key={location}>
       <Switch>
         <Route path="/" component={Home} />
@@ -79,5 +86,6 @@ export function AppRoutes() {
         <Route component={NotFound} />
       </Switch>
     </RouteBoundary>
+    </>
   );
 }
