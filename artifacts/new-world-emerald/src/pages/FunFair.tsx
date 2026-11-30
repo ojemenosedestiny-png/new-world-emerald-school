@@ -244,7 +244,7 @@ export default function FunFair() {
         <div className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:py-12">
           <section aria-labelledby="ff-details" className="rounded-3xl p-5 text-white shadow-xl sm:p-8" style={{ background: FF.dark }}>
             <p className="text-xs font-bold tracking-[0.24em]" style={{ color: FF.gold }}>THEME: {FUNFAIR.theme.toUpperCase()}</p>
-            <h1 id="ff-details" className="mt-2 text-3xl font-black leading-tight sm:text-4xl" style={{ color: FF.gold }}>Fun Fair &amp; Carol Party Tickets Now Open</h1>
+            <h1 id="ff-details" className="mt-2 text-3xl font-black leading-tight sm:text-4xl" style={{ color: FF.gold }}>Fun Fair &amp; Carol Party Meal Ticket</h1>
             <p className="mt-2 text-white/85">{FUNFAIR.themeLine}. A day of food, games, rides and Christmas magic for the whole Emerald family.</p>
             <div className="mt-5"><EventFacts dark /></div>
             <p className="mt-3 text-sm text-white/75">{FUNFAIR.venue}</p>
