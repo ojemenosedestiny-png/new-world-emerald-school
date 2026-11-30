@@ -2885,6 +2885,283 @@ export interface ExamRegistrationReview {
   note: string;
 }
 
+export interface FunfairPackage {
+  id: number;
+  name: string;
+  description: string;
+  priceKobo: number;
+  active: boolean;
+}
+
+export interface FunfairEvent {
+  open: boolean;
+  closedMessage?: string;
+  closesAt: string;
+  packages: FunfairPackage[];
+  bankName: string;
+  accountName: string;
+  accountNumber: string;
+  paymentNote: string;
+  bannerDesktop: string;
+  bannerMobile: string;
+}
+
+export interface FunfairPackageChoice {
+  packageId: number;
+  /**
+     * @minimum 0
+     * @maximum 50
+     */
+  quantity: number;
+}
+
+export type FunfairRegistrationInputAttendeeType = typeof FunfairRegistrationInputAttendeeType[keyof typeof FunfairRegistrationInputAttendeeType];
+
+
+export const FunfairRegistrationInputAttendeeType = {
+  parent: 'parent',
+  student: 'student',
+  guest: 'guest',
+} as const;
+
+export interface FunfairRegistrationInput {
+  attendeeType: FunfairRegistrationInputAttendeeType;
+  /**
+     * @minLength 2
+     * @maxLength 120
+     */
+  fullName: string;
+  /** @maxLength 40 */
+  phone: string;
+  /** @maxLength 200 */
+  email: string;
+  /** @maxLength 60 */
+  admissionNumber?: string;
+  /** @maxLength 120 */
+  childName?: string;
+  /** @maxLength 60 */
+  className?: string;
+  /**
+     * @minimum 1
+     * @maximum 30
+     */
+  partySize: number;
+  /** @maxItems 10 */
+  packages?: FunfairPackageChoice[];
+}
+
+export interface FunfairFindInput {
+  /** @maxLength 200 */
+  email: string;
+  /** @maxLength 40 */
+  phone: string;
+}
+
+export interface FunfairPaymentInput {
+  /** @maxLength 60 */
+  proofId?: string;
+  /** @maxLength 120 */
+  transferReference?: string;
+}
+
+export interface FunfairTicketLine {
+  name: string;
+  priceKobo: number;
+  quantity: number;
+}
+
+export type FunfairTicketAttendeeType = typeof FunfairTicketAttendeeType[keyof typeof FunfairTicketAttendeeType];
+
+
+export const FunfairTicketAttendeeType = {
+  parent: 'parent',
+  student: 'student',
+  guest: 'guest',
+} as const;
+
+export type FunfairTicketPaymentMethod = typeof FunfairTicketPaymentMethod[keyof typeof FunfairTicketPaymentMethod];
+
+
+export const FunfairTicketPaymentMethod = {
+  free: 'free',
+  transfer: 'transfer',
+  cash: 'cash',
+} as const;
+
+export type FunfairTicketPaymentStatus = typeof FunfairTicketPaymentStatus[keyof typeof FunfairTicketPaymentStatus];
+
+
+export const FunfairTicketPaymentStatus = {
+  free: 'free',
+  pending: 'pending',
+  paid: 'paid',
+  failed: 'failed',
+} as const;
+
+export type FunfairTicketSource = typeof FunfairTicketSource[keyof typeof FunfairTicketSource];
+
+
+export const FunfairTicketSource = {
+  online: 'online',
+  walk_in: 'walk_in',
+} as const;
+
+export interface FunfairTicket {
+  ticketCode: string;
+  viewKey: string;
+  attendeeType: FunfairTicketAttendeeType;
+  fullName: string;
+  email: string;
+  phone: string;
+  admissionNumber: string;
+  childName: string;
+  className: string;
+  partySize: number;
+  packages: FunfairTicketLine[];
+  amountKobo: number;
+  paymentMethod: FunfairTicketPaymentMethod;
+  paymentStatus: FunfairTicketPaymentStatus;
+  /** @nullable */
+  transferReference?: string | null;
+  hasProof: boolean;
+  checkedInCount: number;
+  source: FunfairTicketSource;
+  createdAt: string;
+}
+
+export interface FunfairCheckinEntry {
+  count: number;
+  by: string;
+  at: string;
+}
+
+export type FunfairStaffTicket = FunfairTicket & ({
+  id: number;
+  /** @nullable */
+  checkedInAt?: string | null;
+  /** @nullable */
+  checkedInBy?: string | null;
+  checkinLog: FunfairCheckinEntry[];
+  createdBy: string;
+  /** @nullable */
+  confirmedBy?: string | null;
+  /** @nullable */
+  proofImageId?: string | null;
+});
+
+export interface FunfairCheckinInput {
+  /** @maxLength 40 */
+  ticketCode: string;
+  /**
+     * @minimum 1
+     * @maximum 30
+     */
+  count: number;
+}
+
+export type FunfairWalkinInputAttendeeType = typeof FunfairWalkinInputAttendeeType[keyof typeof FunfairWalkinInputAttendeeType];
+
+
+export const FunfairWalkinInputAttendeeType = {
+  parent: 'parent',
+  student: 'student',
+  guest: 'guest',
+} as const;
+
+export type FunfairWalkinInputPaymentMethod = typeof FunfairWalkinInputPaymentMethod[keyof typeof FunfairWalkinInputPaymentMethod];
+
+
+export const FunfairWalkinInputPaymentMethod = {
+  free: 'free',
+  cash: 'cash',
+  transfer: 'transfer',
+} as const;
+
+export interface FunfairWalkinInput {
+  attendeeType: FunfairWalkinInputAttendeeType;
+  /**
+     * @minLength 2
+     * @maxLength 120
+     */
+  fullName: string;
+  /** @maxLength 40 */
+  phone?: string;
+  /** @maxLength 200 */
+  email?: string;
+  /** @maxLength 60 */
+  admissionNumber?: string;
+  /**
+     * @minimum 1
+     * @maximum 30
+     */
+  partySize: number;
+  /** @maxItems 10 */
+  packages?: FunfairPackageChoice[];
+  paymentMethod: FunfairWalkinInputPaymentMethod;
+  /** @maxLength 120 */
+  transferReference?: string;
+}
+
+export interface FunfairSettingsInput {
+  registrationOpen?: boolean;
+  closesAt?: string;
+  /** @maxLength 120 */
+  bankName?: string;
+  /** @maxLength 160 */
+  accountName?: string;
+  /** @maxLength 30 */
+  accountNumber?: string;
+  /** @maxLength 1000 */
+  paymentNote?: string;
+  /** @maxLength 500 */
+  bannerDesktop?: string;
+  /** @maxLength 500 */
+  bannerMobile?: string;
+}
+
+export interface FunfairPackageInput {
+  id?: number;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  name: string;
+  /** @maxLength 300 */
+  description?: string;
+  /**
+     * @minimum 0
+     * @maximum 100000000
+     */
+  priceKobo: number;
+  active: boolean;
+}
+
+export type FunfairAdminCommandAction = typeof FunfairAdminCommandAction[keyof typeof FunfairAdminCommandAction];
+
+
+export const FunfairAdminCommandAction = {
+  saveSettings: 'saveSettings',
+  savePackage: 'savePackage',
+  confirmPayment: 'confirmPayment',
+  rejectPayment: 'rejectPayment',
+  resendEmail: 'resendEmail',
+} as const;
+
+export interface FunfairAdminCommand {
+  action: FunfairAdminCommandAction;
+  settings?: FunfairSettingsInput;
+  package?: FunfairPackageInput;
+  registrationId?: number;
+  /** @maxLength 500 */
+  note?: string;
+}
+
+export interface FunfairAdmin {
+  event: FunfairEvent;
+  packages: FunfairPackage[];
+  registrations: FunfairStaffTicket[];
+}
+
 export type MessageChannel = typeof MessageChannel[keyof typeof MessageChannel];
 
 

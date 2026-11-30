@@ -2,13 +2,14 @@ import { useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { useAuth, useClerk, useUser } from "@clerk/react";
 import { useGetPortalSession, getGetPortalSessionQueryKey, useGetPortalManagement, getGetPortalManagementQueryKey, useListPhotoReviews, getListPhotoReviewsQueryKey, useListMessageThreads, getListMessageThreadsQueryKey } from "@workspace/api-client-react";
-import { ArrowRight, BedDouble, Download, Sparkles, CreditCard, BookOpen, Boxes, Bus, FileUp, CalendarCheck, CalendarRange, CalendarDays, Camera, CheckSquare, Images, NotebookPen, ClipboardList, FileBarChart, Globe, GraduationCap, LayoutDashboard, Megaphone, MessagesSquare, MonitorSmartphone, Nfc, School, ScrollText, ShieldAlert, Users } from "lucide-react";
+import { ArrowRight, BedDouble, Download, Sparkles, CreditCard, BookOpen, Boxes, Bus, FileUp, CalendarCheck, CalendarRange, CalendarDays, Camera, CheckSquare, Images, NotebookPen, ClipboardList, FileBarChart, Globe, GraduationCap, LayoutDashboard, Megaphone, MessagesSquare, MonitorSmartphone, Nfc, School, ScrollText, ShieldAlert, Ticket, Users } from "lucide-react";
 import { AssistantPanel } from "@/portal/assistant/AssistantPanel";
 import { ExportEverything } from "@/portal/security/ExportEverything";
 import "@/portal/portal.css";
 import { BackToWebsite, ErrorPanel, Skeleton } from "@/portal/ui";
 import { errorMessage, usePortalMeta } from "@/portal/lib";
 import { ExamsPanel } from "@/portal/manage/ExamsPanel";
+import { FunFairPanel } from "@/portal/manage/FunFairPanel";
 import { MarkingPanel } from "@/portal/manage/MarkingPanel";
 import { MaterialsPanel, NoticesPanel } from "@/portal/manage/ContentPanels";
 import { ClassesPanel, StudentsPanel, TeachersPanel } from "@/portal/manage/PeoplePanels";
@@ -48,10 +49,10 @@ function Gate({ title, body, children }: { title: string; body: string; children
   );
 }
 
-type Section = "overview" | "messages" | "attendance" | "assignments" | "timetables" | "exams" | "marking" | "reports" | "revision" | "notices" | "events" | "gallery" | "photos" | "inventory" | "importResults" | "hostel" | "transport" | "payments" | "waec" | "parents" | "students" | "teachers" | "classes" | "sessions" | "audit" | "export" | "assistant" | "tapIn";
+type Section = "overview" | "messages" | "attendance" | "assignments" | "timetables" | "exams" | "marking" | "reports" | "revision" | "notices" | "events" | "gallery" | "photos" | "inventory" | "importResults" | "hostel" | "transport" | "payments" | "waec" | "parents" | "students" | "teachers" | "classes" | "sessions" | "audit" | "export" | "assistant" | "tapIn" | "funfair";
 const TITLES: Record<Section, string> = {
   overview: "Dashboard", messages: "Messages", attendance: "Attendance", assignments: "Assignments", timetables: "Timetables", exams: "Exams", marking: "Marking", reports: "Report cards", revision: "Revision notes",
-  notices: "Announcements", events: "Events calendar", gallery: "Gallery", photos: "Photo approvals", inventory: "Inventory", importResults: "Import old results", payments: "Fee payments", waec: "WAEC / NECO registration", parents: "Parents and children", hostel: "Hostel rooms", transport: "Transport routes", students: "Students", teachers: "Teachers", classes: "Classes", sessions: "Sessions", audit: "Audit log", export: "Download all data", assistant: "AI assistant", tapIn: "Card tap-in",
+  notices: "Announcements", events: "Events calendar", gallery: "Gallery", photos: "Photo approvals", inventory: "Inventory", importResults: "Import old results", payments: "Fee payments", waec: "WAEC / NECO registration", parents: "Parents and children", hostel: "Hostel rooms", transport: "Transport routes", students: "Students", teachers: "Teachers", classes: "Classes", sessions: "Sessions", audit: "Audit log", export: "Download all data", assistant: "AI assistant", tapIn: "Card tap-in", funfair: "Fun Fair",
 };
 
 export default function PortalManage() {
@@ -99,6 +100,7 @@ export default function PortalManage() {
     ] },
     { label: "Resources", items: [{ key: "inventory", label: "Inventory", icon: Boxes, testId: "tab-manage-inventory" }] },
     ...(isAdmin ? [{ label: "School", items: [
+      { key: "funfair" as const, label: "Fun Fair", icon: Ticket, testId: "tab-manage-funfair" },
       { key: "events" as const, label: "Events calendar", icon: CalendarDays, testId: "tab-manage-events" },
       { key: "gallery" as const, label: "Gallery", icon: Images, testId: "tab-manage-gallery" },
       { key: "students" as const, label: "Students", icon: GraduationCap, testId: "tab-manage-students" },
@@ -152,6 +154,7 @@ export default function PortalManage() {
             {isAdmin && section === "waec" && <RegistrationAdmin />}
             {isAdmin && section === "parents" && <ParentLinksPanel />}
             {isAdmin && section === "tapIn" && <TapInPanel data={d} />}
+            {isAdmin && section === "funfair" && <FunFairPanel />}
             {isAdmin && section === "hostel" && <HostelPanel />}
             {isAdmin && section === "transport" && <TransportPanel />}
             {section === "attendance" && <AttendancePanel data={d} />}

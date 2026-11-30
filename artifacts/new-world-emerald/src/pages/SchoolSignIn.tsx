@@ -5,7 +5,7 @@ import { asset } from "@/lib/asset";
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 const RETURN_KEY = "nwe-signin-return";
 // Allow-list only: maps a returnTo token to an internal path. Anything else falls back to /admin.
-const RETURN_TARGETS: Record<string, string> = { portal: "/portal/manage", director: "/director", parents: "/parents", principal: "/principal", "primary-principal": "/principal/primary", "exam-officer": "/exam-officer", head: "/head", chairman: "/chairman", accounts: "/accounts" };
+const RETURN_TARGETS: Record<string, string> = { portal: "/portal/manage", director: "/director", parents: "/parents", principal: "/principal", "primary-principal": "/principal/primary", "exam-officer": "/exam-officer", head: "/head", chairman: "/chairman", accounts: "/accounts", "funfair-checkin": "/admin/funfair/checkin" };
 
 function resolveReturnTo(): string | null {
   try {

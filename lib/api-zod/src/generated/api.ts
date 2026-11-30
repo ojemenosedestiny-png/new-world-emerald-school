@@ -574,6 +574,519 @@ export const ReportPortalFocusLossResponse = zod.object({
 })
 
 
+/**
+ * The Fun Fair's public details, packages and prices, the bank account guests pay into, and whether online registration is open
+ */
+export const GetFunfairEventResponse = zod.object({
+  "open": zod.boolean(),
+  "closedMessage": zod.string().optional(),
+  "closesAt": zod.coerce.date(),
+  "packages": zod.array(zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "priceKobo": zod.number(),
+  "active": zod.boolean()
+})),
+  "bankName": zod.string(),
+  "accountName": zod.string(),
+  "accountNumber": zod.string(),
+  "paymentNote": zod.string(),
+  "bannerDesktop": zod.string(),
+  "bannerMobile": zod.string()
+})
+
+
+/**
+ * Register for the Fun Fair. Students and parents (checked against school records) get a free ticket at once; guests get a ticket waiting for their bank transfer
+ */
+export const registerFunfairBodyFullNameMin = 2;
+export const registerFunfairBodyFullNameMax = 120;
+
+export const registerFunfairBodyPhoneMax = 40;
+
+export const registerFunfairBodyEmailMax = 200;
+
+export const registerFunfairBodyAdmissionNumberMax = 60;
+
+export const registerFunfairBodyChildNameMax = 120;
+
+export const registerFunfairBodyClassNameMax = 60;
+
+export const registerFunfairBodyPartySizeMax = 30;
+
+export const registerFunfairBodyPackagesItemQuantityMin = 0;
+export const registerFunfairBodyPackagesItemQuantityMax = 50;
+
+export const registerFunfairBodyPackagesMax = 10;
+
+
+
+export const RegisterFunfairBody = zod.object({
+  "attendeeType": zod.enum(['parent', 'student', 'guest']),
+  "fullName": zod.string().min(registerFunfairBodyFullNameMin).max(registerFunfairBodyFullNameMax),
+  "phone": zod.string().max(registerFunfairBodyPhoneMax),
+  "email": zod.string().max(registerFunfairBodyEmailMax),
+  "admissionNumber": zod.string().max(registerFunfairBodyAdmissionNumberMax).optional(),
+  "childName": zod.string().max(registerFunfairBodyChildNameMax).optional(),
+  "className": zod.string().max(registerFunfairBodyClassNameMax).optional(),
+  "partySize": zod.number().min(1).max(registerFunfairBodyPartySizeMax),
+  "packages": zod.array(zod.object({
+  "packageId": zod.number(),
+  "quantity": zod.number().min(registerFunfairBodyPackagesItemQuantityMin).max(registerFunfairBodyPackagesItemQuantityMax)
+})).max(registerFunfairBodyPackagesMax).optional()
+})
+
+export const RegisterFunfairResponse = zod.object({
+  "ticketCode": zod.string(),
+  "viewKey": zod.string(),
+  "attendeeType": zod.enum(['parent', 'student', 'guest']),
+  "fullName": zod.string(),
+  "email": zod.string(),
+  "phone": zod.string(),
+  "admissionNumber": zod.string(),
+  "childName": zod.string(),
+  "className": zod.string(),
+  "partySize": zod.number(),
+  "packages": zod.array(zod.object({
+  "name": zod.string(),
+  "priceKobo": zod.number(),
+  "quantity": zod.number()
+})),
+  "amountKobo": zod.number(),
+  "paymentMethod": zod.enum(['free', 'transfer', 'cash']),
+  "paymentStatus": zod.enum(['free', 'pending', 'paid', 'failed']),
+  "transferReference": zod.string().nullish(),
+  "hasProof": zod.boolean(),
+  "checkedInCount": zod.number(),
+  "source": zod.enum(['online', 'walk_in']),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * Find tickets by email and phone (both must match)
+ */
+export const findFunfairTicketsBodyEmailMax = 200;
+
+export const findFunfairTicketsBodyPhoneMax = 40;
+
+
+
+export const FindFunfairTicketsBody = zod.object({
+  "email": zod.string().max(findFunfairTicketsBodyEmailMax),
+  "phone": zod.string().max(findFunfairTicketsBodyPhoneMax)
+})
+
+export const FindFunfairTicketsResponseItem = zod.object({
+  "ticketCode": zod.string(),
+  "viewKey": zod.string(),
+  "attendeeType": zod.enum(['parent', 'student', 'guest']),
+  "fullName": zod.string(),
+  "email": zod.string(),
+  "phone": zod.string(),
+  "admissionNumber": zod.string(),
+  "childName": zod.string(),
+  "className": zod.string(),
+  "partySize": zod.number(),
+  "packages": zod.array(zod.object({
+  "name": zod.string(),
+  "priceKobo": zod.number(),
+  "quantity": zod.number()
+})),
+  "amountKobo": zod.number(),
+  "paymentMethod": zod.enum(['free', 'transfer', 'cash']),
+  "paymentStatus": zod.enum(['free', 'pending', 'paid', 'failed']),
+  "transferReference": zod.string().nullish(),
+  "hasProof": zod.boolean(),
+  "checkedInCount": zod.number(),
+  "source": zod.enum(['online', 'walk_in']),
+  "createdAt": zod.coerce.date()
+})
+export const FindFunfairTicketsResponse = zod.array(FindFunfairTicketsResponseItem)
+
+
+/**
+ * One ticket, opened with the private key from its link
+ */
+export const GetFunfairTicketParams = zod.object({
+  "code": zod.coerce.string(),
+  "key": zod.coerce.string()
+})
+
+export const GetFunfairTicketResponse = zod.object({
+  "ticketCode": zod.string(),
+  "viewKey": zod.string(),
+  "attendeeType": zod.enum(['parent', 'student', 'guest']),
+  "fullName": zod.string(),
+  "email": zod.string(),
+  "phone": zod.string(),
+  "admissionNumber": zod.string(),
+  "childName": zod.string(),
+  "className": zod.string(),
+  "partySize": zod.number(),
+  "packages": zod.array(zod.object({
+  "name": zod.string(),
+  "priceKobo": zod.number(),
+  "quantity": zod.number()
+})),
+  "amountKobo": zod.number(),
+  "paymentMethod": zod.enum(['free', 'transfer', 'cash']),
+  "paymentStatus": zod.enum(['free', 'pending', 'paid', 'failed']),
+  "transferReference": zod.string().nullish(),
+  "hasProof": zod.boolean(),
+  "checkedInCount": zod.number(),
+  "source": zod.enum(['online', 'walk_in']),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * A guest reports their bank transfer (screenshot and/or reference) for the office to confirm
+ */
+export const ReportFunfairPaymentParams = zod.object({
+  "code": zod.coerce.string(),
+  "key": zod.coerce.string()
+})
+
+export const reportFunfairPaymentBodyProofIdMax = 60;
+
+export const reportFunfairPaymentBodyTransferReferenceMax = 120;
+
+
+
+export const ReportFunfairPaymentBody = zod.object({
+  "proofId": zod.string().max(reportFunfairPaymentBodyProofIdMax).optional(),
+  "transferReference": zod.string().max(reportFunfairPaymentBodyTransferReferenceMax).optional()
+})
+
+export const ReportFunfairPaymentResponse = zod.object({
+  "ticketCode": zod.string(),
+  "viewKey": zod.string(),
+  "attendeeType": zod.enum(['parent', 'student', 'guest']),
+  "fullName": zod.string(),
+  "email": zod.string(),
+  "phone": zod.string(),
+  "admissionNumber": zod.string(),
+  "childName": zod.string(),
+  "className": zod.string(),
+  "partySize": zod.number(),
+  "packages": zod.array(zod.object({
+  "name": zod.string(),
+  "priceKobo": zod.number(),
+  "quantity": zod.number()
+})),
+  "amountKobo": zod.number(),
+  "paymentMethod": zod.enum(['free', 'transfer', 'cash']),
+  "paymentStatus": zod.enum(['free', 'pending', 'paid', 'failed']),
+  "transferReference": zod.string().nullish(),
+  "hasProof": zod.boolean(),
+  "checkedInCount": zod.number(),
+  "source": zod.enum(['online', 'walk_in']),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * Gate staff look up a ticket by its code (scanned or typed)
+ */
+export const GetFunfairGateTicketParams = zod.object({
+  "code": zod.coerce.string()
+})
+
+export const GetFunfairGateTicketResponse = zod.object({
+  "ticketCode": zod.string(),
+  "viewKey": zod.string(),
+  "attendeeType": zod.enum(['parent', 'student', 'guest']),
+  "fullName": zod.string(),
+  "email": zod.string(),
+  "phone": zod.string(),
+  "admissionNumber": zod.string(),
+  "childName": zod.string(),
+  "className": zod.string(),
+  "partySize": zod.number(),
+  "packages": zod.array(zod.object({
+  "name": zod.string(),
+  "priceKobo": zod.number(),
+  "quantity": zod.number()
+})),
+  "amountKobo": zod.number(),
+  "paymentMethod": zod.enum(['free', 'transfer', 'cash']),
+  "paymentStatus": zod.enum(['free', 'pending', 'paid', 'failed']),
+  "transferReference": zod.string().nullish(),
+  "hasProof": zod.boolean(),
+  "checkedInCount": zod.number(),
+  "source": zod.enum(['online', 'walk_in']),
+  "createdAt": zod.coerce.date()
+}).and(zod.object({
+  "id": zod.number(),
+  "checkedInAt": zod.coerce.date().nullish(),
+  "checkedInBy": zod.string().nullish(),
+  "checkinLog": zod.array(zod.object({
+  "count": zod.number(),
+  "by": zod.string(),
+  "at": zod.string()
+})),
+  "createdBy": zod.string(),
+  "confirmedBy": zod.string().nullish(),
+  "proofImageId": zod.string().nullish()
+}))
+
+
+/**
+ * Admit some or all of a ticket's people at the gate
+ */
+export const checkinFunfairBodyTicketCodeMax = 40;
+
+export const checkinFunfairBodyCountMax = 30;
+
+
+
+export const CheckinFunfairBody = zod.object({
+  "ticketCode": zod.string().max(checkinFunfairBodyTicketCodeMax),
+  "count": zod.number().min(1).max(checkinFunfairBodyCountMax)
+})
+
+export const CheckinFunfairResponse = zod.object({
+  "ticketCode": zod.string(),
+  "viewKey": zod.string(),
+  "attendeeType": zod.enum(['parent', 'student', 'guest']),
+  "fullName": zod.string(),
+  "email": zod.string(),
+  "phone": zod.string(),
+  "admissionNumber": zod.string(),
+  "childName": zod.string(),
+  "className": zod.string(),
+  "partySize": zod.number(),
+  "packages": zod.array(zod.object({
+  "name": zod.string(),
+  "priceKobo": zod.number(),
+  "quantity": zod.number()
+})),
+  "amountKobo": zod.number(),
+  "paymentMethod": zod.enum(['free', 'transfer', 'cash']),
+  "paymentStatus": zod.enum(['free', 'pending', 'paid', 'failed']),
+  "transferReference": zod.string().nullish(),
+  "hasProof": zod.boolean(),
+  "checkedInCount": zod.number(),
+  "source": zod.enum(['online', 'walk_in']),
+  "createdAt": zod.coerce.date()
+}).and(zod.object({
+  "id": zod.number(),
+  "checkedInAt": zod.coerce.date().nullish(),
+  "checkedInBy": zod.string().nullish(),
+  "checkinLog": zod.array(zod.object({
+  "count": zod.number(),
+  "by": zod.string(),
+  "at": zod.string()
+})),
+  "createdBy": zod.string(),
+  "confirmedBy": zod.string().nullish(),
+  "proofImageId": zod.string().nullish()
+}))
+
+
+/**
+ * Staff register a walk-in at reception or the gate, paid in cash or by transfer, and issue the ticket at once
+ */
+export const addFunfairWalkinBodyFullNameMin = 2;
+export const addFunfairWalkinBodyFullNameMax = 120;
+
+export const addFunfairWalkinBodyPhoneMax = 40;
+
+export const addFunfairWalkinBodyEmailMax = 200;
+
+export const addFunfairWalkinBodyAdmissionNumberMax = 60;
+
+export const addFunfairWalkinBodyPartySizeMax = 30;
+
+export const addFunfairWalkinBodyPackagesItemQuantityMin = 0;
+export const addFunfairWalkinBodyPackagesItemQuantityMax = 50;
+
+export const addFunfairWalkinBodyPackagesMax = 10;
+
+export const addFunfairWalkinBodyTransferReferenceMax = 120;
+
+
+
+export const AddFunfairWalkinBody = zod.object({
+  "attendeeType": zod.enum(['parent', 'student', 'guest']),
+  "fullName": zod.string().min(addFunfairWalkinBodyFullNameMin).max(addFunfairWalkinBodyFullNameMax),
+  "phone": zod.string().max(addFunfairWalkinBodyPhoneMax).optional(),
+  "email": zod.string().max(addFunfairWalkinBodyEmailMax).optional(),
+  "admissionNumber": zod.string().max(addFunfairWalkinBodyAdmissionNumberMax).optional(),
+  "partySize": zod.number().min(1).max(addFunfairWalkinBodyPartySizeMax),
+  "packages": zod.array(zod.object({
+  "packageId": zod.number(),
+  "quantity": zod.number().min(addFunfairWalkinBodyPackagesItemQuantityMin).max(addFunfairWalkinBodyPackagesItemQuantityMax)
+})).max(addFunfairWalkinBodyPackagesMax).optional(),
+  "paymentMethod": zod.enum(['free', 'cash', 'transfer']),
+  "transferReference": zod.string().max(addFunfairWalkinBodyTransferReferenceMax).optional()
+})
+
+export const AddFunfairWalkinResponse = zod.object({
+  "ticketCode": zod.string(),
+  "viewKey": zod.string(),
+  "attendeeType": zod.enum(['parent', 'student', 'guest']),
+  "fullName": zod.string(),
+  "email": zod.string(),
+  "phone": zod.string(),
+  "admissionNumber": zod.string(),
+  "childName": zod.string(),
+  "className": zod.string(),
+  "partySize": zod.number(),
+  "packages": zod.array(zod.object({
+  "name": zod.string(),
+  "priceKobo": zod.number(),
+  "quantity": zod.number()
+})),
+  "amountKobo": zod.number(),
+  "paymentMethod": zod.enum(['free', 'transfer', 'cash']),
+  "paymentStatus": zod.enum(['free', 'pending', 'paid', 'failed']),
+  "transferReference": zod.string().nullish(),
+  "hasProof": zod.boolean(),
+  "checkedInCount": zod.number(),
+  "source": zod.enum(['online', 'walk_in']),
+  "createdAt": zod.coerce.date()
+}).and(zod.object({
+  "id": zod.number(),
+  "checkedInAt": zod.coerce.date().nullish(),
+  "checkedInBy": zod.string().nullish(),
+  "checkinLog": zod.array(zod.object({
+  "count": zod.number(),
+  "by": zod.string(),
+  "at": zod.string()
+})),
+  "createdBy": zod.string(),
+  "confirmedBy": zod.string().nullish(),
+  "proofImageId": zod.string().nullish()
+}))
+
+
+/**
+ * The office's Fun Fair workspace - settings, packages and every registration
+ */
+export const GetFunfairAdminResponse = zod.object({
+  "event": zod.object({
+  "open": zod.boolean(),
+  "closedMessage": zod.string().optional(),
+  "closesAt": zod.coerce.date(),
+  "packages": zod.array(zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "priceKobo": zod.number(),
+  "active": zod.boolean()
+})),
+  "bankName": zod.string(),
+  "accountName": zod.string(),
+  "accountNumber": zod.string(),
+  "paymentNote": zod.string(),
+  "bannerDesktop": zod.string(),
+  "bannerMobile": zod.string()
+}),
+  "packages": zod.array(zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "priceKobo": zod.number(),
+  "active": zod.boolean()
+})),
+  "registrations": zod.array(zod.object({
+  "ticketCode": zod.string(),
+  "viewKey": zod.string(),
+  "attendeeType": zod.enum(['parent', 'student', 'guest']),
+  "fullName": zod.string(),
+  "email": zod.string(),
+  "phone": zod.string(),
+  "admissionNumber": zod.string(),
+  "childName": zod.string(),
+  "className": zod.string(),
+  "partySize": zod.number(),
+  "packages": zod.array(zod.object({
+  "name": zod.string(),
+  "priceKobo": zod.number(),
+  "quantity": zod.number()
+})),
+  "amountKobo": zod.number(),
+  "paymentMethod": zod.enum(['free', 'transfer', 'cash']),
+  "paymentStatus": zod.enum(['free', 'pending', 'paid', 'failed']),
+  "transferReference": zod.string().nullish(),
+  "hasProof": zod.boolean(),
+  "checkedInCount": zod.number(),
+  "source": zod.enum(['online', 'walk_in']),
+  "createdAt": zod.coerce.date()
+}).and(zod.object({
+  "id": zod.number(),
+  "checkedInAt": zod.coerce.date().nullish(),
+  "checkedInBy": zod.string().nullish(),
+  "checkinLog": zod.array(zod.object({
+  "count": zod.number(),
+  "by": zod.string(),
+  "at": zod.string()
+})),
+  "createdBy": zod.string(),
+  "confirmedBy": zod.string().nullish(),
+  "proofImageId": zod.string().nullish()
+})))
+})
+
+
+/**
+ * Change settings or packages, confirm or reject a guest's transfer, resend a ticket email
+ */
+export const manageFunfairBodySettingsBankNameMax = 120;
+
+export const manageFunfairBodySettingsAccountNameMax = 160;
+
+export const manageFunfairBodySettingsAccountNumberMax = 30;
+
+export const manageFunfairBodySettingsPaymentNoteMax = 1000;
+
+export const manageFunfairBodySettingsBannerDesktopMax = 500;
+
+export const manageFunfairBodySettingsBannerMobileMax = 500;
+
+export const manageFunfairBodyPackageNameMax = 80;
+
+export const manageFunfairBodyPackageDescriptionMax = 300;
+
+export const manageFunfairBodyPackagePriceKoboMin = 0;
+export const manageFunfairBodyPackagePriceKoboMax = 100000000;
+
+export const manageFunfairBodyNoteMax = 500;
+
+
+
+export const ManageFunfairBody = zod.object({
+  "action": zod.enum(['saveSettings', 'savePackage', 'confirmPayment', 'rejectPayment', 'resendEmail']),
+  "settings": zod.object({
+  "registrationOpen": zod.boolean().optional(),
+  "closesAt": zod.coerce.date().optional(),
+  "bankName": zod.string().max(manageFunfairBodySettingsBankNameMax).optional(),
+  "accountName": zod.string().max(manageFunfairBodySettingsAccountNameMax).optional(),
+  "accountNumber": zod.string().max(manageFunfairBodySettingsAccountNumberMax).optional(),
+  "paymentNote": zod.string().max(manageFunfairBodySettingsPaymentNoteMax).optional(),
+  "bannerDesktop": zod.string().max(manageFunfairBodySettingsBannerDesktopMax).optional(),
+  "bannerMobile": zod.string().max(manageFunfairBodySettingsBannerMobileMax).optional()
+}).optional(),
+  "package": zod.object({
+  "id": zod.number().optional(),
+  "name": zod.string().min(1).max(manageFunfairBodyPackageNameMax),
+  "description": zod.string().max(manageFunfairBodyPackageDescriptionMax).optional(),
+  "priceKobo": zod.number().min(manageFunfairBodyPackagePriceKoboMin).max(manageFunfairBodyPackagePriceKoboMax),
+  "active": zod.boolean()
+}).optional(),
+  "registrationId": zod.number().optional(),
+  "note": zod.string().max(manageFunfairBodyNoteMax).optional()
+})
+
+export const ManageFunfairResponse = zod.object({
+  "message": zod.string(),
+  "studentId": zod.string().optional().describe('The Student ID of a student just enrolled')
+})
+
+
 export const getPortalManagementResponseClassesItemNameMax = 100;
 
 export const getPortalManagementResponseStudentsItemStudentIdMax = 50;

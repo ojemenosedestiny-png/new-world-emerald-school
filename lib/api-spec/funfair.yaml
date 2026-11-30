@@ -1,0 +1,316 @@
+paths:
+  event:
+    get:
+      operationId: getFunfairEvent
+      description: The Fun Fair's public details, packages and prices, the bank account guests pay into, and whether online registration is open
+      responses:
+        "200":
+          description: Event details
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FunfairEvent" }
+  register:
+    post:
+      operationId: registerFunfair
+      description: Register for the Fun Fair. Students and parents (checked against school records) get a free ticket at once; guests get a ticket waiting for their bank transfer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FunfairRegistrationInput" }
+      responses:
+        "200":
+          description: The ticket
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FunfairTicket" }
+  find:
+    post:
+      operationId: findFunfairTickets
+      description: Find tickets by email and phone (both must match)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FunfairFindInput" }
+      responses:
+        "200":
+          description: Matching tickets
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/FunfairTicket" } }
+  ticket:
+    get:
+      operationId: getFunfairTicket
+      description: One ticket, opened with the private key from its link
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string } }
+        - { name: key, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: The ticket
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FunfairTicket" }
+  ticketPayment:
+    post:
+      operationId: reportFunfairPayment
+      description: A guest reports their bank transfer (screenshot and/or reference) for the office to confirm
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string } }
+        - { name: key, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FunfairPaymentInput" }
+      responses:
+        "200":
+          description: The ticket
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FunfairTicket" }
+  gateTicket:
+    get:
+      operationId: getFunfairGateTicket
+      description: Gate staff look up a ticket by its code (scanned or typed)
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: The ticket, with check-in history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FunfairStaffTicket" }
+  gateCheckin:
+    post:
+      operationId: checkinFunfair
+      description: Admit some or all of a ticket's people at the gate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FunfairCheckinInput" }
+      responses:
+        "200":
+          description: The ticket after admitting
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FunfairStaffTicket" }
+  gateWalkin:
+    post:
+      operationId: addFunfairWalkin
+      description: Staff register a walk-in at reception or the gate, paid in cash or by transfer, and issue the ticket at once
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FunfairWalkinInput" }
+      responses:
+        "200":
+          description: The ticket
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FunfairStaffTicket" }
+  admin:
+    get:
+      operationId: getFunfairAdmin
+      description: The office's Fun Fair workspace - settings, packages and every registration
+      responses:
+        "200":
+          description: Everything for the Fun Fair section
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FunfairAdmin" }
+    post:
+      operationId: manageFunfair
+      description: Change settings or packages, confirm or reject a guest's transfer, resend a ticket email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FunfairAdminCommand" }
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PortalMessage" }
+schemas:
+  FunfairPackage:
+    type: object
+    required: [id, name, description, priceKobo, active]
+    properties:
+      id: { type: integer }
+      name: { type: string }
+      description: { type: string }
+      priceKobo: { type: integer }
+      active: { type: boolean }
+  FunfairEvent:
+    type: object
+    required: [open, closesAt, packages, bankName, accountName, accountNumber, paymentNote, bannerDesktop, bannerMobile]
+    properties:
+      open: { type: boolean }
+      closedMessage: { type: string }
+      closesAt: { type: string, format: date-time }
+      packages: { type: array, items: { $ref: "#/components/schemas/FunfairPackage" } }
+      bankName: { type: string }
+      accountName: { type: string }
+      accountNumber: { type: string }
+      paymentNote: { type: string }
+      bannerDesktop: { type: string }
+      bannerMobile: { type: string }
+  FunfairPackageChoice:
+    type: object
+    required: [packageId, quantity]
+    properties:
+      packageId: { type: integer }
+      quantity: { type: integer, minimum: 0, maximum: 50 }
+  FunfairRegistrationInput:
+    type: object
+    required: [attendeeType, fullName, phone, email, partySize]
+    properties:
+      attendeeType: { type: string, enum: [parent, student, guest] }
+      fullName: { type: string, minLength: 2, maxLength: 120 }
+      phone: { type: string, maxLength: 40 }
+      email: { type: string, maxLength: 200 }
+      admissionNumber: { type: string, maxLength: 60 }
+      childName: { type: string, maxLength: 120 }
+      className: { type: string, maxLength: 60 }
+      partySize: { type: integer, minimum: 1, maximum: 30 }
+      packages: { type: array, maxItems: 10, items: { $ref: "#/components/schemas/FunfairPackageChoice" } }
+  FunfairFindInput:
+    type: object
+    required: [email, phone]
+    properties:
+      email: { type: string, maxLength: 200 }
+      phone: { type: string, maxLength: 40 }
+  FunfairPaymentInput:
+    type: object
+    properties:
+      proofId: { type: string, maxLength: 60 }
+      transferReference: { type: string, maxLength: 120 }
+  FunfairTicketLine:
+    type: object
+    required: [name, priceKobo, quantity]
+    properties:
+      name: { type: string }
+      priceKobo: { type: integer }
+      quantity: { type: integer }
+  FunfairTicket:
+    type: object
+    required: [ticketCode, viewKey, attendeeType, fullName, email, phone, admissionNumber, childName, className, partySize, packages, amountKobo, paymentMethod, paymentStatus, hasProof, checkedInCount, source, createdAt]
+    properties:
+      ticketCode: { type: string }
+      viewKey: { type: string }
+      attendeeType: { type: string, enum: [parent, student, guest] }
+      fullName: { type: string }
+      email: { type: string }
+      phone: { type: string }
+      admissionNumber: { type: string }
+      childName: { type: string }
+      className: { type: string }
+      partySize: { type: integer }
+      packages: { type: array, items: { $ref: "#/components/schemas/FunfairTicketLine" } }
+      amountKobo: { type: integer }
+      paymentMethod: { type: string, enum: [free, transfer, cash] }
+      paymentStatus: { type: string, enum: [free, pending, paid, failed] }
+      transferReference: { type: [string, "null"] }
+      hasProof: { type: boolean }
+      checkedInCount: { type: integer }
+      source: { type: string, enum: [online, walk_in] }
+      createdAt: { type: string, format: date-time }
+  FunfairCheckinEntry:
+    type: object
+    required: [count, by, at]
+    properties:
+      count: { type: integer }
+      by: { type: string }
+      at: { type: string }
+  FunfairStaffTicket:
+    allOf:
+      - { $ref: "#/components/schemas/FunfairTicket" }
+      - type: object
+        required: [id, checkinLog, createdBy]
+        properties:
+          id: { type: integer }
+          checkedInAt: { type: [string, "null"], format: date-time }
+          checkedInBy: { type: [string, "null"] }
+          checkinLog: { type: array, items: { $ref: "#/components/schemas/FunfairCheckinEntry" } }
+          createdBy: { type: string }
+          confirmedBy: { type: [string, "null"] }
+          proofImageId: { type: [string, "null"] }
+  FunfairCheckinInput:
+    type: object
+    required: [ticketCode, count]
+    properties:
+      ticketCode: { type: string, maxLength: 40 }
+      count: { type: integer, minimum: 1, maximum: 30 }
+  FunfairWalkinInput:
+    type: object
+    required: [attendeeType, fullName, partySize, paymentMethod]
+    properties:
+      attendeeType: { type: string, enum: [parent, student, guest] }
+      fullName: { type: string, minLength: 2, maxLength: 120 }
+      phone: { type: string, maxLength: 40 }
+      email: { type: string, maxLength: 200 }
+      admissionNumber: { type: string, maxLength: 60 }
+      partySize: { type: integer, minimum: 1, maximum: 30 }
+      packages: { type: array, maxItems: 10, items: { $ref: "#/components/schemas/FunfairPackageChoice" } }
+      paymentMethod: { type: string, enum: [free, cash, transfer] }
+      transferReference: { type: string, maxLength: 120 }
+  FunfairSettingsInput:
+    type: object
+    properties:
+      registrationOpen: { type: boolean }
+      closesAt: { type: string, format: date-time }
+      bankName: { type: string, maxLength: 120 }
+      accountName: { type: string, maxLength: 160 }
+      accountNumber: { type: string, maxLength: 30 }
+      paymentNote: { type: string, maxLength: 1000 }
+      bannerDesktop: { type: string, maxLength: 500 }
+      bannerMobile: { type: string, maxLength: 500 }
+  FunfairPackageInput:
+    type: object
+    required: [name, priceKobo, active]
+    properties:
+      id: { type: integer }
+      name: { type: string, minLength: 1, maxLength: 80 }
+      description: { type: string, maxLength: 300 }
+      priceKobo: { type: integer, minimum: 0, maximum: 100000000 }
+      active: { type: boolean }
+  FunfairAdminCommand:
+    type: object
+    required: [action]
+    properties:
+      action: { type: string, enum: [saveSettings, savePackage, confirmPayment, rejectPayment, resendEmail] }
+      settings: { $ref: "#/components/schemas/FunfairSettingsInput" }
+      package: { $ref: "#/components/schemas/FunfairPackageInput" }
+      registrationId: { type: integer }
+      note: { type: string, maxLength: 500 }
+  FunfairAdmin:
+    type: object
+    required: [event, packages, registrations]
+    properties:
+      event: { $ref: "#/components/schemas/FunfairEvent" }
+      packages: { type: array, items: { $ref: "#/components/schemas/FunfairPackage" } }
+      registrations: { type: array, items: { $ref: "#/components/schemas/FunfairStaffTicket" } }
+components:
+  schemas:
+    PortalMessage: { $ref: "./portal.yaml#/schemas/PortalMessage" }
+    FunfairPackage: { $ref: "#/schemas/FunfairPackage" }
+    FunfairEvent: { $ref: "#/schemas/FunfairEvent" }
+    FunfairPackageChoice: { $ref: "#/schemas/FunfairPackageChoice" }
+    FunfairRegistrationInput: { $ref: "#/schemas/FunfairRegistrationInput" }
+    FunfairFindInput: { $ref: "#/schemas/FunfairFindInput" }
+    FunfairPaymentInput: { $ref: "#/schemas/FunfairPaymentInput" }
+    FunfairTicketLine: { $ref: "#/schemas/FunfairTicketLine" }
+    FunfairTicket: { $ref: "#/schemas/FunfairTicket" }
+    FunfairCheckinEntry: { $ref: "#/schemas/FunfairCheckinEntry" }
+    FunfairStaffTicket: { $ref: "#/schemas/FunfairStaffTicket" }
+    FunfairCheckinInput: { $ref: "#/schemas/FunfairCheckinInput" }
+    FunfairWalkinInput: { $ref: "#/schemas/FunfairWalkinInput" }
+    FunfairSettingsInput: { $ref: "#/schemas/FunfairSettingsInput" }
+    FunfairPackageInput: { $ref: "#/schemas/FunfairPackageInput" }
+    FunfairAdminCommand: { $ref: "#/schemas/FunfairAdminCommand" }
+    FunfairAdmin: { $ref: "#/schemas/FunfairAdmin" }

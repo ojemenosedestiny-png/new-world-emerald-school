@@ -48,7 +48,8 @@
     "test:principal-students": "node ./test-portal.mjs principal-students",
     "test:tap-in": "node ./test-portal.mjs tap-in",
     "test:student-ids": "node ./test-portal.mjs student-ids",
-    "test:teacher-exams": "node ./test-portal.mjs teacher-exams"
+    "test:teacher-exams": "node ./test-portal.mjs teacher-exams",
+    "test:funfair": "node ./test-portal.mjs portal-funfair"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.2.0",
@@ -67,12 +68,14 @@
     "pdfjs-dist": "^6.4.299",
     "pino": "^9.14.0",
     "pino-http": "^10.5.0",
+    "qrcode": "1.5.4",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "catalog:",
+    "@types/qrcode": "1.5.5",
     "esbuild": "0.27.3",
     "esbuild-plugin-pino": "^2.3.3",
     "pino-pretty": "^13.1.3",

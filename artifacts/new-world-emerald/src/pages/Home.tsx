@@ -13,6 +13,7 @@ import { LiveUpdates } from '@/components/LiveUpdates';
 import { ScrollProgress, CookieBanner, FloatingButtons } from '@/components/Widgets';
 import { isSchoolSectionVisible, useSchoolContentRevision } from '@/lib/siteContent';
 import { usePageTitle } from "@/lib/pageTitle";
+import { FunFairPromo } from '@/components/funfair/FunFairPromo';
 
 const schoolSections = [
   { name: "Hero", Component: Hero },
@@ -46,7 +47,7 @@ export default function Home() {
           <Navbar />
         
         <main>
-          {schoolSections.map(({ name, Component }) => isSchoolSectionVisible(name) ? <Component key={name} /> : null)}
+          {schoolSections.map(({ name, Component }) => isSchoolSectionVisible(name) ? (name === "Hero" ? [<Component key={name} />, <FunFairPromo key="funfair" />] : <Component key={name} />) : null)}
         </main>
 
         <Footer />

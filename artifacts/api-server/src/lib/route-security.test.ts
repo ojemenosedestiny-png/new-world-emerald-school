@@ -18,6 +18,8 @@ const PUBLIC = new Set([
   "GET /school-commerce/products", "GET /school-commerce/fee-schedules", "GET /school-commerce/settings",
   // "Are you signed in?" checks and signing out: they reveal nothing to a stranger.
   "GET /portal/session", "DELETE /portal/session", "GET /website-admin/access",
+  // Reviewed 2026-11-30: the Fun Fair's public details (date, packages, prices, the bank account guests pay into).
+  "GET /portal/funfair/event",
 ]);
 
 // Tests run from artifacts/api-server (the bundle itself lives in a temporary folder).

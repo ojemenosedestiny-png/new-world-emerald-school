@@ -35,6 +35,24 @@ paths:
     $ref: "./portal.yaml#/paths/submit"
   /portal/attempts/{id}/focus-loss:
     $ref: "./portal.yaml#/paths/focusLoss"
+  /portal/funfair/event:
+    $ref: "./funfair.yaml#/paths/event"
+  /portal/funfair/register:
+    $ref: "./funfair.yaml#/paths/register"
+  /portal/funfair/find:
+    $ref: "./funfair.yaml#/paths/find"
+  /portal/funfair/tickets/{code}/{key}:
+    $ref: "./funfair.yaml#/paths/ticket"
+  /portal/funfair/tickets/{code}/{key}/payment:
+    $ref: "./funfair.yaml#/paths/ticketPayment"
+  /portal/funfair/gate/tickets/{code}:
+    $ref: "./funfair.yaml#/paths/gateTicket"
+  /portal/funfair/gate/checkin:
+    $ref: "./funfair.yaml#/paths/gateCheckin"
+  /portal/funfair/gate/walkin:
+    $ref: "./funfair.yaml#/paths/gateWalkin"
+  /portal/funfair/admin:
+    $ref: "./funfair.yaml#/paths/admin"
   /portal/manage:
     $ref: "./portal.yaml#/paths/manage"
   /portal/class-students/{classId}:
@@ -1457,6 +1475,38 @@ components:
       $ref: "./exam-registration.yaml#/schemas/ExamRegistrationAdmin"
     ExamRegistrationReview:
       $ref: "./exam-registration.yaml#/schemas/ExamRegistrationReview"
+    FunfairPackage:
+      $ref: "./funfair.yaml#/schemas/FunfairPackage"
+    FunfairEvent:
+      $ref: "./funfair.yaml#/schemas/FunfairEvent"
+    FunfairPackageChoice:
+      $ref: "./funfair.yaml#/schemas/FunfairPackageChoice"
+    FunfairRegistrationInput:
+      $ref: "./funfair.yaml#/schemas/FunfairRegistrationInput"
+    FunfairFindInput:
+      $ref: "./funfair.yaml#/schemas/FunfairFindInput"
+    FunfairPaymentInput:
+      $ref: "./funfair.yaml#/schemas/FunfairPaymentInput"
+    FunfairTicketLine:
+      $ref: "./funfair.yaml#/schemas/FunfairTicketLine"
+    FunfairTicket:
+      $ref: "./funfair.yaml#/schemas/FunfairTicket"
+    FunfairCheckinEntry:
+      $ref: "./funfair.yaml#/schemas/FunfairCheckinEntry"
+    FunfairStaffTicket:
+      $ref: "./funfair.yaml#/schemas/FunfairStaffTicket"
+    FunfairCheckinInput:
+      $ref: "./funfair.yaml#/schemas/FunfairCheckinInput"
+    FunfairWalkinInput:
+      $ref: "./funfair.yaml#/schemas/FunfairWalkinInput"
+    FunfairSettingsInput:
+      $ref: "./funfair.yaml#/schemas/FunfairSettingsInput"
+    FunfairPackageInput:
+      $ref: "./funfair.yaml#/schemas/FunfairPackageInput"
+    FunfairAdminCommand:
+      $ref: "./funfair.yaml#/schemas/FunfairAdminCommand"
+    FunfairAdmin:
+      $ref: "./funfair.yaml#/schemas/FunfairAdmin"
     MessageChannel:
       $ref: "./messages.yaml#/schemas/MessageChannel"
     PortalChatMessage:

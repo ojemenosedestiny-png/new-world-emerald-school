@@ -77,6 +77,16 @@ import type {
   FeeTransferReview,
   FeeTransferWorkspace,
   ForgotPasswordInput,
+  FunfairAdmin,
+  FunfairAdminCommand,
+  FunfairCheckinInput,
+  FunfairEvent,
+  FunfairFindInput,
+  FunfairPaymentInput,
+  FunfairRegistrationInput,
+  FunfairStaffTicket,
+  FunfairTicket,
+  FunfairWalkinInput,
   GetAttendanceSheetParams,
   GetAttendanceSummaryParams,
   GetAuditLogParams,
@@ -1022,6 +1032,718 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getReportPortalFocusLossMutationOptions(options));
+    }
+
+export const getGetFunfairEventUrl = () => {
+
+
+
+
+  return `/api/portal/funfair/event`
+}
+
+/**
+ * The Fun Fair's public details, packages and prices, the bank account guests pay into, and whether online registration is open
+ */
+export const getFunfairEvent = async ( options?: RequestInit): Promise<FunfairEvent> => {
+
+  return customFetch<FunfairEvent>(getGetFunfairEventUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFunfairEventQueryKey = () => {
+    return [
+    `/api/portal/funfair/event`
+    ] as const;
+    }
+
+
+export const getGetFunfairEventQueryOptions = <TData = Awaited<ReturnType<typeof getFunfairEvent>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFunfairEvent>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFunfairEventQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFunfairEvent>>> = ({ signal }) => getFunfairEvent({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFunfairEvent>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetFunfairEventQueryResult = NonNullable<Awaited<ReturnType<typeof getFunfairEvent>>>
+export type GetFunfairEventQueryError = ErrorType<unknown>
+
+
+
+export function useGetFunfairEvent<TData = Awaited<ReturnType<typeof getFunfairEvent>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFunfairEvent>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetFunfairEventQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRegisterFunfairUrl = () => {
+
+
+
+
+  return `/api/portal/funfair/register`
+}
+
+/**
+ * Register for the Fun Fair. Students and parents (checked against school records) get a free ticket at once; guests get a ticket waiting for their bank transfer
+ */
+export const registerFunfair = async (funfairRegistrationInput: FunfairRegistrationInput, options?: RequestInit): Promise<FunfairTicket> => {
+
+  return customFetch<FunfairTicket>(getRegisterFunfairUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(funfairRegistrationInput)
+  }
+);}
+
+
+
+
+
+export const getRegisterFunfairMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerFunfair>>, TError,{data: BodyType<FunfairRegistrationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof registerFunfair>>, TError,{data: BodyType<FunfairRegistrationInput>}, TContext> => {
+
+const mutationKey = ['registerFunfair'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof registerFunfair>>, {data: BodyType<FunfairRegistrationInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  registerFunfair(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RegisterFunfairMutationResult = NonNullable<Awaited<ReturnType<typeof registerFunfair>>>
+    export type RegisterFunfairMutationBody = BodyType<FunfairRegistrationInput>
+    export type RegisterFunfairMutationError = ErrorType<unknown>
+
+    export const useRegisterFunfair = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerFunfair>>, TError,{data: BodyType<FunfairRegistrationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof registerFunfair>>,
+        TError,
+        {data: BodyType<FunfairRegistrationInput>},
+        TContext
+      > => {
+      return useMutation(getRegisterFunfairMutationOptions(options));
+    }
+
+export const getFindFunfairTicketsUrl = () => {
+
+
+
+
+  return `/api/portal/funfair/find`
+}
+
+/**
+ * Find tickets by email and phone (both must match)
+ */
+export const findFunfairTickets = async (funfairFindInput: FunfairFindInput, options?: RequestInit): Promise<FunfairTicket[]> => {
+
+  return customFetch<FunfairTicket[]>(getFindFunfairTicketsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(funfairFindInput)
+  }
+);}
+
+
+
+
+
+export const getFindFunfairTicketsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof findFunfairTickets>>, TError,{data: BodyType<FunfairFindInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof findFunfairTickets>>, TError,{data: BodyType<FunfairFindInput>}, TContext> => {
+
+const mutationKey = ['findFunfairTickets'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof findFunfairTickets>>, {data: BodyType<FunfairFindInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  findFunfairTickets(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FindFunfairTicketsMutationResult = NonNullable<Awaited<ReturnType<typeof findFunfairTickets>>>
+    export type FindFunfairTicketsMutationBody = BodyType<FunfairFindInput>
+    export type FindFunfairTicketsMutationError = ErrorType<unknown>
+
+    export const useFindFunfairTickets = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof findFunfairTickets>>, TError,{data: BodyType<FunfairFindInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof findFunfairTickets>>,
+        TError,
+        {data: BodyType<FunfairFindInput>},
+        TContext
+      > => {
+      return useMutation(getFindFunfairTicketsMutationOptions(options));
+    }
+
+export const getGetFunfairTicketUrl = (code: string,
+    key: string,) => {
+
+
+
+
+  return `/api/portal/funfair/tickets/${code}/${key}`
+}
+
+/**
+ * One ticket, opened with the private key from its link
+ */
+export const getFunfairTicket = async (code: string,
+    key: string, options?: RequestInit): Promise<FunfairTicket> => {
+
+  return customFetch<FunfairTicket>(getGetFunfairTicketUrl(code,key),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFunfairTicketQueryKey = (code: string,
+    key: string,) => {
+    return [
+    `/api/portal/funfair/tickets/${code}/${key}`
+    ] as const;
+    }
+
+
+export const getGetFunfairTicketQueryOptions = <TData = Awaited<ReturnType<typeof getFunfairTicket>>, TError = ErrorType<unknown>>(code: string,
+    key: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFunfairTicket>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFunfairTicketQueryKey(code,key);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFunfairTicket>>> = ({ signal }) => getFunfairTicket(code,key, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: code !== null && code !== undefined && key !== null && key !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFunfairTicket>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetFunfairTicketQueryResult = NonNullable<Awaited<ReturnType<typeof getFunfairTicket>>>
+export type GetFunfairTicketQueryError = ErrorType<unknown>
+
+
+
+export function useGetFunfairTicket<TData = Awaited<ReturnType<typeof getFunfairTicket>>, TError = ErrorType<unknown>>(
+ code: string,
+    key: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFunfairTicket>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetFunfairTicketQueryOptions(code,key,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReportFunfairPaymentUrl = (code: string,
+    key: string,) => {
+
+
+
+
+  return `/api/portal/funfair/tickets/${code}/${key}/payment`
+}
+
+/**
+ * A guest reports their bank transfer (screenshot and/or reference) for the office to confirm
+ */
+export const reportFunfairPayment = async (code: string,
+    key: string,
+    funfairPaymentInput: FunfairPaymentInput, options?: RequestInit): Promise<FunfairTicket> => {
+
+  return customFetch<FunfairTicket>(getReportFunfairPaymentUrl(code,key),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(funfairPaymentInput)
+  }
+);}
+
+
+
+
+
+export const getReportFunfairPaymentMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportFunfairPayment>>, TError,{code: string;key: string;data: BodyType<FunfairPaymentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reportFunfairPayment>>, TError,{code: string;key: string;data: BodyType<FunfairPaymentInput>}, TContext> => {
+
+const mutationKey = ['reportFunfairPayment'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reportFunfairPayment>>, {code: string;key: string;data: BodyType<FunfairPaymentInput>}> = (props) => {
+          const {code,key,data} = props ?? {};
+
+          return  reportFunfairPayment(code,key,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReportFunfairPaymentMutationResult = NonNullable<Awaited<ReturnType<typeof reportFunfairPayment>>>
+    export type ReportFunfairPaymentMutationBody = BodyType<FunfairPaymentInput>
+    export type ReportFunfairPaymentMutationError = ErrorType<unknown>
+
+    export const useReportFunfairPayment = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportFunfairPayment>>, TError,{code: string;key: string;data: BodyType<FunfairPaymentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reportFunfairPayment>>,
+        TError,
+        {code: string;key: string;data: BodyType<FunfairPaymentInput>},
+        TContext
+      > => {
+      return useMutation(getReportFunfairPaymentMutationOptions(options));
+    }
+
+export const getGetFunfairGateTicketUrl = (code: string,) => {
+
+
+
+
+  return `/api/portal/funfair/gate/tickets/${code}`
+}
+
+/**
+ * Gate staff look up a ticket by its code (scanned or typed)
+ */
+export const getFunfairGateTicket = async (code: string, options?: RequestInit): Promise<FunfairStaffTicket> => {
+
+  return customFetch<FunfairStaffTicket>(getGetFunfairGateTicketUrl(code),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFunfairGateTicketQueryKey = (code: string,) => {
+    return [
+    `/api/portal/funfair/gate/tickets/${code}`
+    ] as const;
+    }
+
+
+export const getGetFunfairGateTicketQueryOptions = <TData = Awaited<ReturnType<typeof getFunfairGateTicket>>, TError = ErrorType<unknown>>(code: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFunfairGateTicket>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFunfairGateTicketQueryKey(code);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFunfairGateTicket>>> = ({ signal }) => getFunfairGateTicket(code, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: code !== null && code !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFunfairGateTicket>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetFunfairGateTicketQueryResult = NonNullable<Awaited<ReturnType<typeof getFunfairGateTicket>>>
+export type GetFunfairGateTicketQueryError = ErrorType<unknown>
+
+
+
+export function useGetFunfairGateTicket<TData = Awaited<ReturnType<typeof getFunfairGateTicket>>, TError = ErrorType<unknown>>(
+ code: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFunfairGateTicket>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetFunfairGateTicketQueryOptions(code,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCheckinFunfairUrl = () => {
+
+
+
+
+  return `/api/portal/funfair/gate/checkin`
+}
+
+/**
+ * Admit some or all of a ticket's people at the gate
+ */
+export const checkinFunfair = async (funfairCheckinInput: FunfairCheckinInput, options?: RequestInit): Promise<FunfairStaffTicket> => {
+
+  return customFetch<FunfairStaffTicket>(getCheckinFunfairUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(funfairCheckinInput)
+  }
+);}
+
+
+
+
+
+export const getCheckinFunfairMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkinFunfair>>, TError,{data: BodyType<FunfairCheckinInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof checkinFunfair>>, TError,{data: BodyType<FunfairCheckinInput>}, TContext> => {
+
+const mutationKey = ['checkinFunfair'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkinFunfair>>, {data: BodyType<FunfairCheckinInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  checkinFunfair(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CheckinFunfairMutationResult = NonNullable<Awaited<ReturnType<typeof checkinFunfair>>>
+    export type CheckinFunfairMutationBody = BodyType<FunfairCheckinInput>
+    export type CheckinFunfairMutationError = ErrorType<unknown>
+
+    export const useCheckinFunfair = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkinFunfair>>, TError,{data: BodyType<FunfairCheckinInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof checkinFunfair>>,
+        TError,
+        {data: BodyType<FunfairCheckinInput>},
+        TContext
+      > => {
+      return useMutation(getCheckinFunfairMutationOptions(options));
+    }
+
+export const getAddFunfairWalkinUrl = () => {
+
+
+
+
+  return `/api/portal/funfair/gate/walkin`
+}
+
+/**
+ * Staff register a walk-in at reception or the gate, paid in cash or by transfer, and issue the ticket at once
+ */
+export const addFunfairWalkin = async (funfairWalkinInput: FunfairWalkinInput, options?: RequestInit): Promise<FunfairStaffTicket> => {
+
+  return customFetch<FunfairStaffTicket>(getAddFunfairWalkinUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(funfairWalkinInput)
+  }
+);}
+
+
+
+
+
+export const getAddFunfairWalkinMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addFunfairWalkin>>, TError,{data: BodyType<FunfairWalkinInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof addFunfairWalkin>>, TError,{data: BodyType<FunfairWalkinInput>}, TContext> => {
+
+const mutationKey = ['addFunfairWalkin'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addFunfairWalkin>>, {data: BodyType<FunfairWalkinInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  addFunfairWalkin(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddFunfairWalkinMutationResult = NonNullable<Awaited<ReturnType<typeof addFunfairWalkin>>>
+    export type AddFunfairWalkinMutationBody = BodyType<FunfairWalkinInput>
+    export type AddFunfairWalkinMutationError = ErrorType<unknown>
+
+    export const useAddFunfairWalkin = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addFunfairWalkin>>, TError,{data: BodyType<FunfairWalkinInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof addFunfairWalkin>>,
+        TError,
+        {data: BodyType<FunfairWalkinInput>},
+        TContext
+      > => {
+      return useMutation(getAddFunfairWalkinMutationOptions(options));
+    }
+
+export const getGetFunfairAdminUrl = () => {
+
+
+
+
+  return `/api/portal/funfair/admin`
+}
+
+/**
+ * The office's Fun Fair workspace - settings, packages and every registration
+ */
+export const getFunfairAdmin = async ( options?: RequestInit): Promise<FunfairAdmin> => {
+
+  return customFetch<FunfairAdmin>(getGetFunfairAdminUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFunfairAdminQueryKey = () => {
+    return [
+    `/api/portal/funfair/admin`
+    ] as const;
+    }
+
+
+export const getGetFunfairAdminQueryOptions = <TData = Awaited<ReturnType<typeof getFunfairAdmin>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFunfairAdmin>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFunfairAdminQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFunfairAdmin>>> = ({ signal }) => getFunfairAdmin({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFunfairAdmin>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetFunfairAdminQueryResult = NonNullable<Awaited<ReturnType<typeof getFunfairAdmin>>>
+export type GetFunfairAdminQueryError = ErrorType<unknown>
+
+
+
+export function useGetFunfairAdmin<TData = Awaited<ReturnType<typeof getFunfairAdmin>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFunfairAdmin>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetFunfairAdminQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getManageFunfairUrl = () => {
+
+
+
+
+  return `/api/portal/funfair/admin`
+}
+
+/**
+ * Change settings or packages, confirm or reject a guest's transfer, resend a ticket email
+ */
+export const manageFunfair = async (funfairAdminCommand: FunfairAdminCommand, options?: RequestInit): Promise<PortalMessage> => {
+
+  return customFetch<PortalMessage>(getManageFunfairUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(funfairAdminCommand)
+  }
+);}
+
+
+
+
+
+export const getManageFunfairMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof manageFunfair>>, TError,{data: BodyType<FunfairAdminCommand>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof manageFunfair>>, TError,{data: BodyType<FunfairAdminCommand>}, TContext> => {
+
+const mutationKey = ['manageFunfair'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof manageFunfair>>, {data: BodyType<FunfairAdminCommand>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  manageFunfair(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ManageFunfairMutationResult = NonNullable<Awaited<ReturnType<typeof manageFunfair>>>
+    export type ManageFunfairMutationBody = BodyType<FunfairAdminCommand>
+    export type ManageFunfairMutationError = ErrorType<unknown>
+
+    export const useManageFunfair = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof manageFunfair>>, TError,{data: BodyType<FunfairAdminCommand>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof manageFunfair>>,
+        TError,
+        {data: BodyType<FunfairAdminCommand>},
+        TContext
+      > => {
+      return useMutation(getManageFunfairMutationOptions(options));
     }
 
 export const getGetPortalManagementUrl = () => {

@@ -31,3 +31,4 @@ export * from "./school-accounts";
 export * from "./student-profiles";
 export * from "./assistant";
 export * from "./tap-in";
+export * from "./funfair";

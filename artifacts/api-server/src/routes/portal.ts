@@ -31,10 +31,12 @@ import { portalParentLinksRouter } from "./portal-parent-links";
 import { portalTimetablesRouter } from "./portal-timetables";
 import { portalPaymentsRouter } from "./portal-payments";
 import { portalExamRegistrationRouter } from "./portal-exam-registration";
+import { portalFunfairRouter } from "./portal-funfair";
 
 const portalRouter = Router();
 portalRouter.use(portalOriginGuard);
 portalRouter.use(portalSessionRouter);
+portalRouter.use(portalFunfairRouter);
 portalRouter.use(portalStudentRouter);
 portalRouter.use(portalManagementRouter);
 portalRouter.use(portalFilesRouter);

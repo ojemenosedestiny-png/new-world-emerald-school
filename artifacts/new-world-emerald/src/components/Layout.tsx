@@ -97,6 +97,9 @@ export function Navbar({ solid = false }: { solid?: boolean }) {
                 </li>
               ))}
             </ul>
+            <a href={asset("/funfair")} className="rounded-full bg-[#E63B2E] px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#E63B2E]/30 transition-all hover:-translate-y-0.5" data-testid="link-funfair-nav">
+              Fun Fair
+            </a>
             <a 
               href={solid ? asset("/#admissions") : "#admissions"}
               className={cn(
@@ -153,6 +156,9 @@ export function Navbar({ solid = false }: { solid?: boolean }) {
                 ))}
               </ul>
               <div className="mt-8 flex flex-col gap-4">
+                <a href={asset("/funfair")} onClick={() => setIsMobileMenuOpen(false)} className="rounded-xl bg-[#E63B2E] px-4 py-3 text-center font-bold text-white" data-testid="link-mobile-funfair">
+                  Fun Fair tickets: 5 December
+                </a>
                 <Link
                   href="/parents"
                   onClick={() => setIsMobileMenuOpen(false)}

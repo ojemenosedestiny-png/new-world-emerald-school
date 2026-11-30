@@ -1,6 +1,6 @@
 import express, { Router, type IRouter, type NextFunction, type Request, type Response } from "express";
 import { and, eq, or } from "drizzle-orm";
-import { db, feePaymentReportsTable, portalImages, schoolTransactions, storeOrdersTable } from "@workspace/db";
+import { db, feePaymentReportsTable, funfairRegistrations, portalImages, schoolTransactions, storeOrdersTable } from "@workspace/db";
 import { AttachPaymentProofBody } from "@workspace/api-zod";
 import { MAX_IMAGE_BYTES, saveImage } from "../lib/images";
 import { clientIp } from "../lib/audit";
@@ -35,7 +35,8 @@ export async function usablePaymentProof(proofId: string | null | undefined): Pr
   const [order] = await db.select({ id: storeOrdersTable.id }).from(storeOrdersTable).where(eq(storeOrdersTable.proofImageId, id));
   const [report] = await db.select({ id: feePaymentReportsTable.id }).from(feePaymentReportsTable).where(eq(feePaymentReportsTable.proofImageId, id));
   const [entry] = await db.select({ id: schoolTransactions.id }).from(schoolTransactions).where(eq(schoolTransactions.receiptImageId, id));
-  if (order || report || entry) return { error: "That screenshot is already attached to another payment. Please upload it again." };
+  const [ticket] = await db.select({ id: funfairRegistrations.id }).from(funfairRegistrations).where(eq(funfairRegistrations.proofImageId, id));
+  if (order || report || entry || ticket) return { error: "That screenshot is already attached to another payment. Please upload it again." };
   return { id };
 }
 

@@ -23,6 +23,9 @@ const ExamOfficer = lazy(() => import("@/pages/ExamOfficer"));
 const Chairman = lazy(() => import("@/pages/Chairman"));
 const SchoolAccounts = lazy(() => import("@/pages/SchoolAccounts"));
 const HeadOfSchool = lazy(() => import("@/pages/HeadOfSchool"));
+const FunFair = lazy(() => import("@/pages/FunFair"));
+const FunFairTicket = lazy(() => import("@/pages/FunFairTicket"));
+const FunFairCheckin = lazy(() => import("@/pages/FunFairCheckin"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 
 /** The teacher link: signed-in staff go to their workspace; everyone else to staff sign-in, where a new email continues into creating the account. */
@@ -50,6 +53,10 @@ export function AppRoutes() {
         <Route path="/sign-up/*?">{() => <SchoolSignIn signup />}</Route>
         <Route path="/account" component={Account} />
         <Route path="/commerce" component={SchoolCommerce} />
+        {/* The Fun Fair: tickets for everyone, and the gate for staff on the day. */}
+        <Route path="/funfair" component={FunFair} />
+        <Route path="/funfair/ticket/:code/:key" component={FunFairTicket} />
+        <Route path="/admin/funfair/checkin" component={FunFairCheckin} />
         <Route path="/admin" component={Admin} />
         <Route path="/portal" component={Portal} />
         <Route path="/portal/exam/:id" component={PortalExam} />
