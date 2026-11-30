@@ -5,10 +5,10 @@ import { asset } from "@/lib/asset";
 /** The fair itself (prices and packages come from the server, which the office edits). */
 export const FUNFAIR = {
   title: "New World Emerald Fun Fair",
-  date: "Friday 5 December 2026",
-  shortDate: "Fri, 5th December",
+  date: "Saturday 5 December 2026",
+  shortDate: "Sat, 5th December",
   time: "9:00 AM",
-  venue: "Plot 1, Emerald Building, New World Crescent, Oygiene, Audi Avenue, FOI Kubwa, Abuja",
+  venue: "Plot 1, Emerald Building, New World Crescent, Oygiene, Audu Avenue, FOI Kubwa, Abuja",
   shortVenue: "FOI Kubwa, Abuja",
   theme: "A Magical Christmas",
   themeLine: "Spreading Love, Joy and Togetherness",

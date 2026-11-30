@@ -4,9 +4,9 @@ import type { FunfairPackageLine, FunfairRegistrationRecord } from "@workspace/d
 /** The fair itself. Prices and packages live in the database (the office edits them); these never change. */
 export const FUNFAIR = {
   title: "New World Emerald Fun Fair",
-  date: "Friday 5 December 2026",
+  date: "Saturday 5 December 2026",
   time: "9:00 AM",
-  venue: "Plot 1, Emerald Building, New World Crescent, Oygiene, Audi Avenue, FOI Kubwa, Abuja",
+  venue: "Plot 1, Emerald Building, New World Crescent, Oygiene, Audu Avenue, FOI Kubwa, Abuja",
   theme: "A Magical Christmas: Spreading Love, Joy and Togetherness",
   contacts: ["09060516753", "08131850593"],
   motto: "Believe Bigger Aim Higher",

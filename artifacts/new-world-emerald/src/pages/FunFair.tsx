@@ -173,7 +173,7 @@ export default function FunFair() {
         <a href="#register" className="block" aria-label="Fun Fair tickets now open: register and get your ticket" data-testid="link-funfair-banner">
           <picture>
             <source media="(max-width: 767px)" srcSet={mobile} width={1080} height={1350} />
-            <img src={desktop} width={1920} height={720} alt="New World Emerald Fun Fair, Friday 5th December, 9:00 AM, FOI Kubwa, Abuja. A Magical Christmas. Fun Fair tickets now open." className="h-auto w-full" fetchPriority="high" />
+            <img src={desktop} width={1920} height={720} alt="New World Emerald Fun Fair, Saturday 5th December, 9:00 AM, FOI Kubwa, Abuja. A Magical Christmas. Fun Fair tickets now open." className="h-auto w-full" fetchPriority="high" />
           </picture>
         </a>
 
