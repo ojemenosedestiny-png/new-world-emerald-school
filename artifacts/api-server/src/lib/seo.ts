@@ -47,12 +47,19 @@ export const PUBLIC_PAGES: { path: string; title: string; description: string }[
     title: "Uniforms & School Payments | New World Emerald Private School",
     description: "Order uniforms and school items, see class fee schedules and tell the school office about a fee transfer at New World Emerald Private School, Kubwa, Abuja.",
   },
+  {
+    path: "/funfair",
+    title: "Fun Fair Tickets: Friday 5 December | New World Emerald Private School",
+    description: "New World Emerald Fun Fair, Friday 5 December 2026 at 9:00 AM, FOI Kubwa, Abuja. A Magical Christmas: free for students and parents, guest packages from N15,000. Register and get your ticket.",
+  },
 ];
 
 // Signed-in areas and sign-in screens: served to people, never indexed.
 const PRIVATE_ROUTES = [
   /^\/sign-in(\/|$)/, /^\/sign-up(\/|$)/, /^\/account$/, /^\/admin$/, /^\/director$/, /^\/teacher$/,
   /^\/portal$/, /^\/portal\/manage$/, /^\/parents$/, /^\/principal(\/primary)?$/, /^\/exam-officer$/, /^\/head$/, /^\/chairman$/, /^\/accounts$/, /^\/portal\/activate$/, /^\/portal\/exam\/[^/]+$/,
+  // A Fun Fair ticket link belongs to one family; the gate is for staff.
+  /^\/funfair\/ticket\/[^/]+\/[^/]+$/, /^\/admin\/funfair\/checkin$/,
 ];
 
 /** How an address of the website app is presented to search engines. */

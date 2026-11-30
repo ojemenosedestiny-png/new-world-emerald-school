@@ -58,8 +58,11 @@ test("robots.txt and the sitemap use the configured domain and list only public 
   assert.match(robotsTxt(origin), /Sitemap: https:\/\/school\.example\/sitemap\.xml/);
   assert.match(robotsTxt(origin), /Disallow: \/api\//);
   const map = sitemapXml(origin);
-  assert.deepEqual([...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]), ["https://school.example/", "https://school.example/commerce"]);
-  assert.doesNotMatch(map, /admin|portal|sign-in/);
+  assert.deepEqual([...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]), ["https://school.example/", "https://school.example/commerce", "https://school.example/funfair"]);
+  assert.doesNotMatch(map, /admin|portal|sign-in|ticket/);
+  assert.equal(pageSeo("/funfair").kind, "public");
+  assert.equal(pageSeo("/funfair/ticket/NWE-FF-4K7Q2/abc").kind, "private", "a ticket link is never indexed");
+  assert.equal(pageSeo("/admin/funfair/checkin").kind, "private");
 });
 
 test("the site origin falls back to the school's domain when PUBLIC_SITE_URL is missing or invalid", () => {
