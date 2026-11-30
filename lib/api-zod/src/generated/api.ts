@@ -609,6 +609,10 @@ export const registerFunfairBodyEmailMax = 200;
 
 export const registerFunfairBodyAdmissionNumberMax = 60;
 
+export const registerFunfairBodyAdmissionNumbersItemMax = 60;
+
+export const registerFunfairBodyAdmissionNumbersMax = 10;
+
 export const registerFunfairBodyChildNameMax = 120;
 
 export const registerFunfairBodyClassNameMax = 60;
@@ -628,6 +632,7 @@ export const RegisterFunfairBody = zod.object({
   "phone": zod.string().max(registerFunfairBodyPhoneMax),
   "email": zod.string().max(registerFunfairBodyEmailMax),
   "admissionNumber": zod.string().max(registerFunfairBodyAdmissionNumberMax).optional(),
+  "admissionNumbers": zod.array(zod.string().max(registerFunfairBodyAdmissionNumbersItemMax)).max(registerFunfairBodyAdmissionNumbersMax).optional().describe('A parent\'s children, all on one family ticket'),
   "childName": zod.string().max(registerFunfairBodyChildNameMax).optional(),
   "className": zod.string().max(registerFunfairBodyClassNameMax).optional(),
   "partySize": zod.number().min(1).max(registerFunfairBodyPartySizeMax),
@@ -647,6 +652,11 @@ export const RegisterFunfairResponse = zod.object({
   "admissionNumber": zod.string(),
   "childName": zod.string(),
   "className": zod.string(),
+  "children": zod.array(zod.object({
+  "name": zod.string(),
+  "admissionNumber": zod.string(),
+  "className": zod.string()
+})),
   "partySize": zod.number(),
   "packages": zod.array(zod.object({
   "name": zod.string(),
@@ -661,6 +671,25 @@ export const RegisterFunfairResponse = zod.object({
   "checkedInCount": zod.number(),
   "source": zod.enum(['online', 'walk_in']),
   "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * Check an admission number while registering. Says whether the pupil is on the school's records and whether they already have a Fun Fair ticket (their own or on a parent's family ticket). Shows a short name only.
+ */
+export const checkFunfairPupilBodyAdmissionNumberMax = 60;
+
+
+
+export const CheckFunfairPupilBody = zod.object({
+  "admissionNumber": zod.string().max(checkFunfairPupilBodyAdmissionNumberMax)
+})
+
+export const CheckFunfairPupilResponse = zod.object({
+  "found": zod.boolean(),
+  "registered": zod.boolean(),
+  "shortName": zod.string().optional(),
+  "className": zod.string().optional()
 })
 
 
@@ -688,6 +717,11 @@ export const FindFunfairTicketsResponseItem = zod.object({
   "admissionNumber": zod.string(),
   "childName": zod.string(),
   "className": zod.string(),
+  "children": zod.array(zod.object({
+  "name": zod.string(),
+  "admissionNumber": zod.string(),
+  "className": zod.string()
+})),
   "partySize": zod.number(),
   "packages": zod.array(zod.object({
   "name": zod.string(),
@@ -724,6 +758,11 @@ export const GetFunfairTicketResponse = zod.object({
   "admissionNumber": zod.string(),
   "childName": zod.string(),
   "className": zod.string(),
+  "children": zod.array(zod.object({
+  "name": zod.string(),
+  "admissionNumber": zod.string(),
+  "className": zod.string()
+})),
   "partySize": zod.number(),
   "packages": zod.array(zod.object({
   "name": zod.string(),
@@ -770,6 +809,11 @@ export const ReportFunfairPaymentResponse = zod.object({
   "admissionNumber": zod.string(),
   "childName": zod.string(),
   "className": zod.string(),
+  "children": zod.array(zod.object({
+  "name": zod.string(),
+  "admissionNumber": zod.string(),
+  "className": zod.string()
+})),
   "partySize": zod.number(),
   "packages": zod.array(zod.object({
   "name": zod.string(),
@@ -804,6 +848,11 @@ export const GetFunfairGateTicketResponse = zod.object({
   "admissionNumber": zod.string(),
   "childName": zod.string(),
   "className": zod.string(),
+  "children": zod.array(zod.object({
+  "name": zod.string(),
+  "admissionNumber": zod.string(),
+  "className": zod.string()
+})),
   "partySize": zod.number(),
   "packages": zod.array(zod.object({
   "name": zod.string(),
@@ -857,6 +906,11 @@ export const CheckinFunfairResponse = zod.object({
   "admissionNumber": zod.string(),
   "childName": zod.string(),
   "className": zod.string(),
+  "children": zod.array(zod.object({
+  "name": zod.string(),
+  "admissionNumber": zod.string(),
+  "className": zod.string()
+})),
   "partySize": zod.number(),
   "packages": zod.array(zod.object({
   "name": zod.string(),
@@ -934,6 +988,11 @@ export const AddFunfairWalkinResponse = zod.object({
   "admissionNumber": zod.string(),
   "childName": zod.string(),
   "className": zod.string(),
+  "children": zod.array(zod.object({
+  "name": zod.string(),
+  "admissionNumber": zod.string(),
+  "className": zod.string()
+})),
   "partySize": zod.number(),
   "packages": zod.array(zod.object({
   "name": zod.string(),
@@ -1002,6 +1061,11 @@ export const GetFunfairAdminResponse = zod.object({
   "admissionNumber": zod.string(),
   "childName": zod.string(),
   "className": zod.string(),
+  "children": zod.array(zod.object({
+  "name": zod.string(),
+  "admissionNumber": zod.string(),
+  "className": zod.string()
+})),
   "partySize": zod.number(),
   "packages": zod.array(zod.object({
   "name": zod.string(),

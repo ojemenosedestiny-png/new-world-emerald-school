@@ -39,6 +39,8 @@ paths:
     $ref: "./funfair.yaml#/paths/event"
   /portal/funfair/register:
     $ref: "./funfair.yaml#/paths/register"
+  /portal/funfair/pupil:
+    $ref: "./funfair.yaml#/paths/pupil"
   /portal/funfair/find:
     $ref: "./funfair.yaml#/paths/find"
   /portal/funfair/tickets/{code}/{key}:
@@ -1485,6 +1487,12 @@ components:
       $ref: "./funfair.yaml#/schemas/FunfairRegistrationInput"
     FunfairFindInput:
       $ref: "./funfair.yaml#/schemas/FunfairFindInput"
+    FunfairPupilCheckInput:
+      $ref: "./funfair.yaml#/schemas/FunfairPupilCheckInput"
+    FunfairPupilCheck:
+      $ref: "./funfair.yaml#/schemas/FunfairPupilCheck"
+    FunfairChild:
+      $ref: "./funfair.yaml#/schemas/FunfairChild"
     FunfairPaymentInput:
       $ref: "./funfair.yaml#/schemas/FunfairPaymentInput"
     FunfairTicketLine:

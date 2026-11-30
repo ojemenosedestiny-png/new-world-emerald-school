@@ -22,7 +22,7 @@ function PayPanel({ code, viewKey, amountKobo, hasProof, reference }: { code: st
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [done, setDone] = useState(false);
-  const account = ev.data?.accountNumber ? [{ label: "Fun Fair tickets", bankName: ev.data.bankName, accountName: ev.data.accountName, accountNumber: ev.data.accountNumber }] : [];
+  const account = ev.data?.accountNumber ? [{ label: "Fun Fair & Carol Party tickets", bankName: ev.data.bankName, accountName: ev.data.accountName, accountNumber: ev.data.accountNumber }] : [];
   const send = async () => {
     setErr("");
     if (!file && !ref.trim()) { setErr("Add a screenshot of the transfer or the transfer reference."); return; }
@@ -57,7 +57,7 @@ function PayPanel({ code, viewKey, amountKobo, hasProof, reference }: { code: st
 }
 
 export default function FunFairTicket() {
-  usePageTitle("Your Fun Fair Ticket | New World Emerald");
+  usePageTitle("Your Fun Fair & Carol Party Ticket | New World Emerald");
   const params = useParams<{ code: string; key: string }>();
   const code = decodeURIComponent(params.code ?? ""), viewKey = decodeURIComponent(params.key ?? "");
   const q = useGetFunfairTicket(code, viewKey, { query: { queryKey: getGetFunfairTicketQueryKey(code, viewKey), refetchInterval: (query) => (query.state.data?.paymentStatus === "pending" ? 30_000 : false), retry: 1 } });
@@ -66,7 +66,7 @@ export default function FunFairTicket() {
     <div className="min-h-screen" style={{ background: FF.cream }}>
       <div className="print:hidden"><Navbar solid /></div>
       <main className="mx-auto max-w-3xl space-y-6 px-4 pb-12 pt-28 print:p-0">
-        <a href={asset("/funfair")} className="inline-flex items-center gap-1.5 text-sm font-bold print:hidden" style={{ color: FF.emerald }}><ArrowLeft size={16} /> Fun Fair</a>
+        <a href={asset("/funfair")} className="inline-flex items-center gap-1.5 text-sm font-bold print:hidden" style={{ color: FF.emerald }}><ArrowLeft size={16} /> Fun Fair &amp; Carol Party</a>
         {q.isLoading ? <div className="grid h-64 place-items-center"><Loader2 className="animate-spin" style={{ color: FF.emerald }} /></div>
           : !t ? <p className="rounded-3xl bg-white p-6 text-center" data-testid="text-ticket-missing">This ticket link is not valid. Use "Find my ticket" on the <a className="font-bold underline" href={asset("/funfair#find")}>Fun Fair page</a> with your email and phone number.</p>
             : (

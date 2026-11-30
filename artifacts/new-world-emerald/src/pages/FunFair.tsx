@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
-import { useFindFunfairTickets, useGetFunfairEvent, useRegisterFunfair, getGetFunfairEventQueryKey, type FunfairTicket } from "@workspace/api-client-react";
-import { ArrowRight, GraduationCap, Loader2, Minus, Phone, Plus, Search, Sparkles, Ticket, Users } from "lucide-react";
+import { checkFunfairPupil, useFindFunfairTickets, useGetFunfairEvent, useRegisterFunfair, getGetFunfairEventQueryKey, type FunfairTicket } from "@workspace/api-client-react";
+import { AlertCircle, ArrowRight, CheckCircle2, GraduationCap, Loader2, Minus, Phone, Plus, Search, Sparkles, Ticket, Users, X } from "lucide-react";
 import { Navbar, Footer } from "@/components/Layout";
 import { usePageTitle } from "@/lib/pageTitle";
 import { errorMessage } from "@/portal/lib";
@@ -24,12 +24,62 @@ function Stepper({ value, onChange, min = 0, max = 20, label: name, testId }: { 
   );
 }
 
+/** What the school's records say about an admission number, checked while it is typed. */
+type PupilState = { state: "idle" | "checking" | "ok" | "registered" | "missing"; shortName?: string; className?: string };
+function usePupilCheck(admission: string): PupilState {
+  const [st, setSt] = useState<PupilState>({ state: "idle" });
+  useEffect(() => {
+    const a = admission.trim();
+    if (a.length < 4) { setSt({ state: "idle" }); return; }
+    let live = true;
+    setSt({ state: "checking" });
+    const t = setTimeout(() => {
+      checkFunfairPupil({ admissionNumber: a })
+        .then((r) => { if (live) setSt(!r.found ? { state: "missing" } : { state: r.registered ? "registered" : "ok", shortName: r.shortName, className: r.className }); })
+        .catch(() => { if (live) setSt({ state: "idle" }); });
+    }, 450);
+    return () => { live = false; clearTimeout(t); };
+  }, [admission]);
+  return st;
+}
+
+/** An admission number box that says at once whether the pupil is found, and whether they already have a ticket. */
+function AdmissionField({ id, label: text, value, onChange, onState, onRemove, testId }: {
+  id: string; label: string; value: string; onChange: (v: string) => void; onState: (s: PupilState["state"]) => void; onRemove?: () => void; testId: string;
+}) {
+  const st = usePupilCheck(value);
+  const report = useRef(onState);
+  report.current = onState;
+  // Recorded as the message appears, so a quick tap on submit already knows.
+  useLayoutEffect(() => { report.current(st.state); }, [st.state]);
+  return (
+    <div>
+      <label className={label} htmlFor={id}>{text}</label>
+      <div className="flex gap-2">
+        <input id={id} className={field + " uppercase"} placeholder="e.g. NW/SEC/24/00126" value={value} onChange={(e) => onChange(e.target.value)} required aria-describedby={id + "-status"} data-testid={testId} />
+        {onRemove && <button type="button" onClick={onRemove} className="grid w-12 shrink-0 place-items-center rounded-xl border-2 border-[#0F4D2A]/15 bg-white text-[#0F4D2A]" aria-label={"Remove " + text} data-testid={testId + "-remove"}><X size={18} /></button>}
+      </div>
+      <p id={id + "-status"} aria-live="polite" className="mt-1.5 min-h-5 text-sm font-semibold" data-testid={testId + "-status"}>
+        {st.state === "checking" && <span className="inline-flex items-center gap-1.5 text-[#0F4D2A]/60"><Loader2 size={14} className="animate-spin" /> Checking school records...</span>}
+        {st.state === "ok" && <span className="inline-flex items-center gap-1.5" style={{ color: FF.emerald }}><CheckCircle2 size={15} /> {st.shortName}{st.className ? ` · ${st.className}` : ""}</span>}
+        {st.state === "registered" && <span className="inline-flex items-start gap-1.5" style={{ color: FF.red }}><AlertCircle size={15} className="mt-0.5 shrink-0" /> Already registered: {st.shortName} already has a Fun Fair ticket. Use "Find my ticket" below.</span>}
+        {st.state === "missing" && <span className="inline-flex items-start gap-1.5" style={{ color: "#8a5a00" }}><AlertCircle size={15} className="mt-0.5 shrink-0" /> No pupil with this admission number. Check the school ID card or report card.</span>}
+      </p>
+    </div>
+  );
+}
+
+let nextChildKey = 1;
 function RegistrationForm() {
   const ev = useGetFunfairEvent({ query: { queryKey: getGetFunfairEventQueryKey(), staleTime: 60_000 } });
   const register = useRegisterFunfair();
   const [, setLocation] = useLocation();
   const [kind, setKind] = useState<Kind | null>(null);
-  const [f, setF] = useState({ fullName: "", phone: "", email: "", admissionNumber: "", childName: "", className: "", partySize: 1 });
+  const [f, setF] = useState({ fullName: "", phone: "", email: "", admissionNumber: "", className: "", partySize: 1 });
+  // A parent's children (one family ticket for all of them), and what the records say about each.
+  const [kids, setKids] = useState<{ key: number; adm: string }[]>([{ key: 0, adm: "" }]);
+  const [checks, setChecks] = useState<Record<number, PupilState["state"]>>({});
+  const setCheck = (key: number, st: PupilState["state"]) => setChecks((c) => (c[key] === st ? c : { ...c, [key]: st }));
   const [qty, setQty] = useState<Record<number, number>>({});
   const [problem, setProblem] = useState<{ text: string; notFound?: boolean } | null>(null);
   const set = (patch: Partial<typeof f>) => setF((x) => ({ ...x, ...patch }));
@@ -46,9 +96,13 @@ function RegistrationForm() {
     setProblem(null);
     if (!kind) return;
     if (kind === "guest" && chosen !== f.partySize) { setProblem({ text: `Choose a package for each person: ${chosen} chosen for ${f.partySize}.` }); return; }
+    const taken = kind === "student" ? checks[-1] === "registered" : kind === "parent" && kids.some((k) => checks[k.key] === "registered");
+    if (taken) { setProblem({ text: kind === "student" ? "This student is already registered for the Fun Fair. Each pupil can be on one ticket only." : "A child on this form is already registered for the Fun Fair. Remove them: each pupil can be on one ticket only." }); return; }
+    const admissions = kids.map((k) => k.adm.trim()).filter(Boolean);
+    if (kind === "parent" && !admissions.length) { setProblem({ text: "Enter your child's admission number." }); return; }
     register.mutate({ data: {
-      attendeeType: kind, fullName: f.fullName, phone: f.phone, email: f.email, partySize: kind === "student" ? 1 : f.partySize,
-      ...(kind !== "guest" ? { admissionNumber: f.admissionNumber } : {}), ...(kind === "parent" ? { childName: f.childName } : {}), ...(kind === "student" ? { className: f.className } : {}),
+      attendeeType: kind, fullName: f.fullName, phone: f.phone, email: f.email, partySize: kind === "student" ? 1 : kind === "parent" ? Math.max(f.partySize, admissions.length) : f.partySize,
+      ...(kind === "student" ? { admissionNumber: f.admissionNumber, className: f.className } : {}), ...(kind === "parent" ? { admissionNumbers: admissions } : {}),
       ...(kind === "guest" ? { packages: Object.entries(qty).filter(([, q]) => q > 0).map(([id, q]) => ({ packageId: Number(id), quantity: q })) } : {}),
     } }, {
       onSuccess: (t) => setLocation(ticketPath(t)),
@@ -67,7 +121,7 @@ function RegistrationForm() {
         <legend className="mb-3 text-lg font-extrabold" style={{ color: FF.dark }}>I am a:</legend>
         <div className="grid grid-cols-3 gap-2 sm:gap-3">
           {kinds.map(({ k, title, note, icon: Icon }) => (
-            <button key={k} type="button" aria-pressed={kind === k} onClick={() => { setKind(k); setProblem(null); }} data-testid={"funfair-kind-" + k}
+            <button key={k} type="button" aria-pressed={kind === k} onClick={() => { setKind(k); setProblem(null); if (k === "parent" && f.partySize < kids.length + 1) set({ partySize: kids.length + 1 }); }} data-testid={"funfair-kind-" + k}
               className={"flex flex-col items-center gap-1 rounded-2xl border-2 px-2 py-4 text-center transition " + (kind === k ? "border-[#1B7A3E] bg-[#1B7A3E] text-white shadow-lg" : "border-[#0F4D2A]/15 bg-white text-[#0F4D2A] hover:border-[#1B7A3E]")}>
               <Icon size={24} aria-hidden />
               <span className="text-base font-extrabold">{title}</span>
@@ -82,15 +136,25 @@ function RegistrationForm() {
           <div><label className={label} htmlFor="ff-name">{kind === "student" ? "Student's full name" : "Full name"}</label>
             <input id="ff-name" className={field} autoComplete="name" value={f.fullName} onChange={(e) => set({ fullName: e.target.value })} required data-testid="input-ff-name" /></div>
           {kind === "parent" && (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div><label className={label} htmlFor="ff-child">Child's name</label><input id="ff-child" className={field} value={f.childName} onChange={(e) => set({ childName: e.target.value })} data-testid="input-ff-child" /></div>
-              <div><label className={label} htmlFor="ff-adm">Child's admission number</label><input id="ff-adm" className={field + " uppercase"} placeholder="e.g. NW/SEC/24/00126" value={f.admissionNumber} onChange={(e) => set({ admissionNumber: e.target.value })} required data-testid="input-ff-admission" /></div>
+            <div className="space-y-3 rounded-2xl p-4" style={{ background: FF.cream }} data-testid="ff-children">
+              <p className="text-sm font-bold" style={{ color: FF.dark }}>Your children at New World Emerald <span className="font-semibold opacity-70">· one family ticket for all of them</span></p>
+              {kids.map((k, i) => (
+                <AdmissionField key={k.key} id={"ff-child-" + k.key} label={`Child ${i + 1}: admission number`} value={k.adm} testId={"input-ff-child-" + i}
+                  onChange={(v) => setKids((all) => all.map((x) => (x.key === k.key ? { ...x, adm: v } : x)))} onState={(st) => setCheck(k.key, st)}
+                  onRemove={kids.length > 1 ? () => { setKids((all) => all.filter((x) => x.key !== k.key)); set({ partySize: Math.max(kids.length - 1, f.partySize - 1) }); } : undefined} />
+              ))}
+              {kids.length < 10 && (
+                <button type="button" onClick={() => { setKids((all) => [...all, { key: nextChildKey++, adm: "" }]); set({ partySize: Math.min(15, f.partySize + 1) }); }}
+                  className="inline-flex items-center gap-2 rounded-xl border-2 border-dashed px-4 py-2.5 text-sm font-bold" style={{ borderColor: FF.emerald, color: FF.emerald }} data-testid="button-ff-add-child">
+                  <Plus size={16} /> Add another child
+                </button>
+              )}
             </div>
           )}
           {kind === "student" && (
             <div className="grid gap-4 sm:grid-cols-2">
               <div><label className={label} htmlFor="ff-class">Class</label><input id="ff-class" className={field} placeholder="e.g. JSS 1A" value={f.className} onChange={(e) => set({ className: e.target.value })} data-testid="input-ff-class" /></div>
-              <div><label className={label} htmlFor="ff-adm">Admission number</label><input id="ff-adm" className={field + " uppercase"} placeholder="e.g. NW/SEC/24/00126" value={f.admissionNumber} onChange={(e) => set({ admissionNumber: e.target.value })} required data-testid="input-ff-admission" /></div>
+              <AdmissionField id="ff-adm" label="Admission number" value={f.admissionNumber} onChange={(v) => set({ admissionNumber: v })} onState={(st) => setCheck(-1, st)} testId="input-ff-admission" />
             </div>
           )}
           <div className="grid gap-4 sm:grid-cols-2">
@@ -98,8 +162,8 @@ function RegistrationForm() {
             <div><label className={label} htmlFor="ff-email">{kind === "student" ? "Parent's email" : "Email"}</label><input id="ff-email" type="email" inputMode="email" autoComplete="email" className={field} placeholder="Your ticket is sent here" value={f.email} onChange={(e) => set({ email: e.target.value })} required data-testid="input-ff-email" /></div>
           </div>
           {kind === "parent" && (
-            <div className="flex flex-wrap items-center justify-between gap-3"><span className={label + " !mb-0"}>Family members coming (including you)</span>
-              <Stepper value={f.partySize} min={1} max={10} onChange={(n) => set({ partySize: n })} label="Family members" testId="text-ff-family" /></div>
+            <div className="flex flex-wrap items-center justify-between gap-3"><span className={label + " !mb-0"}>Everyone coming (your children and the adults)</span>
+              <Stepper value={Math.max(f.partySize, kids.length)} min={kids.length} max={15} onChange={(n) => set({ partySize: n })} label="Family members" testId="text-ff-family" /></div>
           )}
           {kind === "guest" && (
             <div className="space-y-3">
@@ -128,7 +192,7 @@ function RegistrationForm() {
             </div>
           )}
           <button type="submit" disabled={register.isPending} className="flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-lg font-extrabold text-white shadow-lg transition hover:-translate-y-0.5 disabled:opacity-60" style={{ background: FF.red, boxShadow: "0 6px 0 #a3261c" }} data-testid="button-ff-submit">
-            {register.isPending ? <Loader2 className="animate-spin" size={20} /> : <Ticket size={20} />} {kind === "guest" ? `Book ${f.partySize} ${f.partySize === 1 ? "ticket" : "tickets"} · ${naira(total)}` : "Get my free ticket"}
+            {register.isPending ? <Loader2 className="animate-spin" size={20} /> : <Ticket size={20} />} {kind === "guest" ? `Book ${f.partySize} ${f.partySize === 1 ? "ticket" : "tickets"} · ${naira(total)}` : kind === "parent" ? (kids.length > 1 ? `Get our free family ticket (${kids.length} children)` : "Get our free family ticket") : "Get my free ticket"}
           </button>
         </div>
       )}
@@ -162,7 +226,7 @@ function FindTicket() {
 }
 
 export default function FunFair() {
-  usePageTitle("Fun Fair Tickets | New World Emerald Private School");
+  usePageTitle("Fun Fair & Carol Party Tickets | New World Emerald Private School");
   const ev = useGetFunfairEvent({ query: { queryKey: getGetFunfairEventQueryKey(), staleTime: 60_000 } });
   const desktop = bannerSrc(ev.data?.bannerDesktop, BANNER.desktop);
   const mobile = bannerSrc(ev.data?.bannerMobile, BANNER.mobile);
@@ -170,17 +234,17 @@ export default function FunFair() {
     <div className="min-h-screen" style={{ background: FF.cream }}>
       <Navbar solid />
       <main className="pt-20 lg:pt-24">
-        <a href="#register" className="block" aria-label="Fun Fair tickets now open: register and get your ticket" data-testid="link-funfair-banner">
+        <a href="#register" className="block" aria-label="Fun Fair and Carol Party tickets now open: register and get your ticket" data-testid="link-funfair-banner">
           <picture>
             <source media="(max-width: 767px)" srcSet={mobile} width={1080} height={1350} />
-            <img src={desktop} width={1920} height={720} alt="New World Emerald Fun Fair, Saturday 5th December, 9:00 AM, FOI Kubwa, Abuja. A Magical Christmas. Fun Fair tickets now open." className="h-auto w-full" fetchPriority="high" />
+            <img src={desktop} width={1920} height={720} alt="New World Emerald Fun Fair & Carol Party, Saturday 5th December, 9:00 AM, FOI Kubwa, Abuja. A Magical Christmas. Fun Fair tickets now open." className="h-auto w-full" fetchPriority="high" />
           </picture>
         </a>
 
         <div className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:py-12">
           <section aria-labelledby="ff-details" className="rounded-3xl p-5 text-white shadow-xl sm:p-8" style={{ background: FF.dark }}>
             <p className="text-xs font-bold tracking-[0.24em]" style={{ color: FF.gold }}>THEME: {FUNFAIR.theme.toUpperCase()}</p>
-            <h1 id="ff-details" className="mt-2 text-3xl font-black leading-tight sm:text-4xl" style={{ color: FF.gold }}>Fun Fair Tickets Now Open</h1>
+            <h1 id="ff-details" className="mt-2 text-3xl font-black leading-tight sm:text-4xl" style={{ color: FF.gold }}>Fun Fair &amp; Carol Party Tickets Now Open</h1>
             <p className="mt-2 text-white/85">{FUNFAIR.themeLine}. A day of food, games, rides and Christmas magic for the whole Emerald family.</p>
             <div className="mt-5"><EventFacts dark /></div>
             <p className="mt-3 text-sm text-white/75">{FUNFAIR.venue}</p>

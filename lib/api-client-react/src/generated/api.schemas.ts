@@ -2937,6 +2937,12 @@ export interface FunfairRegistrationInput {
   email: string;
   /** @maxLength 60 */
   admissionNumber?: string;
+  /**
+     * A parent's children, all on one family ticket
+     * @maxItems 10
+     * @items.maxLength 60
+     */
+  admissionNumbers?: string[];
   /** @maxLength 120 */
   childName?: string;
   /** @maxLength 60 */
@@ -2955,6 +2961,24 @@ export interface FunfairFindInput {
   email: string;
   /** @maxLength 40 */
   phone: string;
+}
+
+export interface FunfairPupilCheckInput {
+  /** @maxLength 60 */
+  admissionNumber: string;
+}
+
+export interface FunfairPupilCheck {
+  found: boolean;
+  registered: boolean;
+  shortName?: string;
+  className?: string;
+}
+
+export interface FunfairChild {
+  name: string;
+  admissionNumber: string;
+  className: string;
 }
 
 export interface FunfairPaymentInput {
@@ -3016,6 +3040,7 @@ export interface FunfairTicket {
   admissionNumber: string;
   childName: string;
   className: string;
+  children: FunfairChild[];
   partySize: number;
   packages: FunfairTicketLine[];
   amountKobo: number;

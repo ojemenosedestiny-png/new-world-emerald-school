@@ -85,7 +85,7 @@ function TicketAtGate({ t, onDone }: { t: FunfairStaffTicket; onDone: (t: Funfai
       <div className="px-5 py-4 text-white" style={{ background: warning ? FF.red : FF.dark }}>
         <p className="font-mono text-lg font-black tracking-widest">{t.ticketCode}</p>
         <p className="text-2xl font-black">{t.fullName}</p>
-        <p className="text-sm opacity-90">{TYPE_LABEL[t.attendeeType]}{t.childName ? ` · child: ${t.childName}` : ""}{t.admissionNumber ? ` · ${t.admissionNumber}` : ""}</p>
+        <p className="text-sm opacity-90">{TYPE_LABEL[t.attendeeType]}{t.childName ? ` · ${(t.children?.length ?? 0) > 1 ? "children" : "child"}: ${t.childName}` : ""}{t.admissionNumber ? ` · ${t.admissionNumber}` : ""}</p>
       </div>
       <div className="space-y-3 p-5">
         {warning && <p className="flex items-start gap-2 rounded-2xl p-3 text-base font-black" style={{ background: "#fdecea", color: "#8a1c13" }} role="alert" data-testid="gate-warning"><AlertTriangle className="mt-0.5 shrink-0" size={20} /> {warning}</p>}

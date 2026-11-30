@@ -4,7 +4,8 @@ import { asset } from "@/lib/asset";
 
 /** The fair itself (prices and packages come from the server, which the office edits). */
 export const FUNFAIR = {
-  title: "New World Emerald Fun Fair",
+  title: "New World Emerald Fun Fair & Carol Party",
+  name: "Fun Fair & Carol Party",
   date: "Saturday 5 December 2026",
   shortDate: "Sat, 5th December",
   time: "9:00 AM",
@@ -69,7 +70,7 @@ export function TicketCard({ t }: { t: FunfairTicket }) {
             <p className="mt-1 text-[10px] font-bold tracking-[0.22em]" style={{ color: FF.gold }}>{FUNFAIR.motto.toUpperCase()}</p>
           </div>
         </div>
-        <p className="mt-4 text-2xl font-black" style={{ color: FF.gold }}>Fun Fair Ticket</p>
+        <p className="mt-4 text-2xl font-black" style={{ color: FF.gold }}>Fun Fair &amp; Carol Party Ticket</p>
         <p className="text-xs text-white/80">{FUNFAIR.theme}: {FUNFAIR.themeLine}</p>
         <div className="absolute -bottom-3 left-0 right-0 flex justify-between px-1" aria-hidden>{Array.from({ length: 18 }, (_, i) => <span key={i} className="h-6 w-6 rounded-full bg-white" />)}</div>
       </header>
@@ -80,7 +81,9 @@ export function TicketCard({ t }: { t: FunfairTicket }) {
         <dl className="mt-4 text-left">
           {row("Name", t.fullName)}
           {row("Ticket type", TYPE_LABEL[t.attendeeType] ?? t.attendeeType)}
-          {t.childName ? row("Child", `${t.childName}${t.admissionNumber ? ` (${t.admissionNumber})` : ""}`) : t.admissionNumber ? row("Admission number", t.admissionNumber) : null}
+          {t.children?.length
+            ? row(t.children.length === 1 ? "Child" : "Children", t.children.map((c) => `${c.name}${c.admissionNumber ? ` (${c.admissionNumber})` : ""}`).join(", "))
+            : t.childName ? row("Child", `${t.childName}${t.admissionNumber ? ` (${t.admissionNumber})` : ""}`) : t.admissionNumber ? row("Admission number", t.admissionNumber) : null}
           {row("People admitted", String(t.partySize))}
           {t.packages.length > 0 && row("Packages", t.packages.map((l) => `${l.quantity} × ${l.name}`).join(", "))}
           {row("Amount", t.amountKobo ? naira(t.amountKobo) : "Free")}

@@ -1,12 +1,12 @@
 import { Router, type Request } from "express";
 import QRCode from "qrcode";
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, or, sql } from "drizzle-orm";
 import {
   db, feePaymentReportsTable, funfairPackages, funfairRegistrations, funfairSettings, paymentAccounts, portalClasses, portalImages, portalStudents,
-  schoolTransactions, storeOrdersTable, type FunfairRegistrationRecord, type FunfairSettingsRecord,
+  schoolTransactions, storeOrdersTable, type FunfairChild, type FunfairRegistrationRecord, type FunfairSettingsRecord,
 } from "@workspace/db";
 import {
-  AddFunfairWalkinBody, CheckinFunfairBody, FindFunfairTicketsBody, GetFunfairGateTicketParams, GetFunfairTicketParams, ManageFunfairBody,
+  AddFunfairWalkinBody, CheckFunfairPupilBody, CheckinFunfairBody, FindFunfairTicketsBody, GetFunfairGateTicketParams, GetFunfairTicketParams, ManageFunfairBody,
   RegisterFunfairBody, ReportFunfairPaymentBody,
 } from "@workspace/api-zod";
 import { check, portalActor, staffOnly, type PortalActor } from "../lib/portal-auth";
@@ -55,6 +55,8 @@ async function eventView() {
 const ticketView = (r: FunfairRegistrationRecord) => ({
   ticketCode: r.ticketCode, viewKey: r.viewKey, attendeeType: r.attendeeType as "parent" | "student" | "guest", fullName: r.fullName, email: r.email, phone: r.phone,
   admissionNumber: r.admissionNumber, childName: r.childName, className: r.className, partySize: r.partySize,
+  children: (r.children?.length ? r.children : r.attendeeType === "parent" && r.childName ? [{ name: r.childName, admissionNumber: r.admissionNumber, className: r.className }] : [])
+    .map((c) => ({ name: c.name, admissionNumber: c.admissionNumber, className: c.className })),
   packages: r.packages.map((l) => ({ name: l.name, priceKobo: l.priceKobo, quantity: l.quantity })), amountKobo: r.amountKobo,
   paymentMethod: r.paymentMethod as "free" | "transfer" | "cash", paymentStatus: r.paymentStatus as "free" | "pending" | "paid" | "failed",
   transferReference: r.transferReference ?? null, hasProof: !!r.proofImageId, checkedInCount: r.checkedInCount, source: r.source as "online" | "walk_in", createdAt: r.createdAt.toISOString(),
@@ -73,13 +75,30 @@ async function pupil(admission: string) {
     .where(and(sql`upper(replace(${portalStudents.studentId}, ' ', '')) = ${id}`, eq(portalStudents.active, true)));
   return row ?? null;
 }
+/** "Ada O.": enough for a parent to recognise their child, without showing a full name to anyone who types an ID. */
+export const shortName = (name: string) => {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}.` : parts[0] ?? "";
+};
+type Db = Pick<typeof db, "select" | "transaction" | "execute">;
+/** The ticket a pupil is already on: their own student ticket, or a parent's family ticket. */
+async function ticketFor(exec: Db, pupilId: number) {
+  const [row] = await exec.select().from(funfairRegistrations)
+    .where(or(eq(funfairRegistrations.studentPortalId, pupilId), sql`${funfairRegistrations.children} @> ${JSON.stringify([{ studentPortalId: pupilId }])}::jsonb`))
+    .orderBy(asc(funfairRegistrations.id)).limit(1);
+  return row;
+}
+/** Holds each pupil until the transaction ends, so two registrations for the same pupil at once cannot both succeed. */
+async function lockPupils(exec: Db, ids: number[]) {
+  for (const id of [...new Set(ids)].sort((a, b) => a - b)) await exec.execute(sql`select pg_advisory_xact_lock(7311, ${id})`);
+}
 const notFound = (admission: string) => `We could not find a pupil with admission number "${admission.trim()}". Check it on the school ID card or report card, or register as a Guest instead.`;
 
-async function insertTicket(values: Omit<typeof funfairRegistrations.$inferInsert, "ticketCode" | "viewKey">) {
+async function insertTicket(values: Omit<typeof funfairRegistrations.$inferInsert, "ticketCode" | "viewKey">, exec: Db = db) {
   for (let i = 0; i < 6; i++) {
     try {
-      const [row] = await db.insert(funfairRegistrations).values({ ...values, ticketCode: newTicketCode(), viewKey: newViewKey() }).returning();
-      return row;
+      // Its own savepoint, so a clashing code can be retried inside a caller's transaction.
+      return await exec.transaction(async (sp) => (await sp.insert(funfairRegistrations).values({ ...values, ticketCode: newTicketCode(), viewKey: newViewKey() }).returning())[0]);
     } catch (error) {
       if ((error as { code?: string }).code !== "23505" || i === 5) throw error;
     }
@@ -102,6 +121,17 @@ async function emailTicket(req: Request, r: FunfairRegistrationRecord) {
 // ---------- Public
 portalFunfairRouter.get("/funfair/event", async (_req, res) => { res.json(await eventView()); });
 
+portalFunfairRouter.post("/funfair/pupil", publicRateLimit("funfair-pupil", 120, "Too many checks from this connection. Please wait an hour or call the school."), async (req, res) => {
+  const input = CheckFunfairPupilBody.parse(req.body);
+  const kid = await pupil(input.admissionNumber);
+  if (!kid) { res.json({ found: false, registered: false }); return; }
+  res.json({ found: true, registered: !!(await ticketFor(db, kid.id)), shortName: shortName(kid.name), className: kid.className ?? "" });
+});
+
+const alreadyTicketed = (kids: { name: string; studentId: string }[]) => kids.length === 1
+  ? `${shortName(kids[0].name)} (${kids[0].studentId}) is already registered for the Fun Fair. Each pupil can be on one ticket only. Use "Find my ticket" with the email and phone used to register.`
+  : `These pupils are already registered for the Fun Fair: ${kids.map((k) => `${shortName(k.name)} (${k.studentId})`).join(", ")}. Each pupil can be on one ticket only. Remove them, or use "Find my ticket" with the email and phone used to register.`;
+
 portalFunfairRouter.post("/funfair/register", publicRateLimit("funfair-register", 30, "Too many registrations from this connection. Please wait an hour or call the school."), async (req, res) => {
   const s = await settings();
   check(openNow(s), "Online registration is closed. Tickets are still sold at the gate on the day.", 409);
@@ -113,24 +143,53 @@ portalFunfairRouter.post("/funfair/register", publicRateLimit("funfair-register"
   check(phoneKey(input.phone).length === 10, "Enter a valid phone number.");
   let values: Omit<typeof funfairRegistrations.$inferInsert, "ticketCode" | "viewKey">;
   const base = { fullName, email, phone: input.phone.trim(), source: "online", createdBy: "online" };
-  if (input.attendeeType === "parent" || input.attendeeType === "student") {
+  if (input.attendeeType === "student") {
     const kid = await pupil(input.admissionNumber ?? "");
     check(kid, notFound(input.admissionNumber ?? ""), 404);
-    if (input.attendeeType === "student") {
-      const [had] = await db.select().from(funfairRegistrations).where(and(eq(funfairRegistrations.studentPortalId, kid.id), eq(funfairRegistrations.attendeeType, "student")));
+    const out = await db.transaction(async (tx) => {
+      await lockPupils(tx, [kid.id]);
+      const had = await ticketFor(tx, kid.id);
       if (had) {
-        // The same student registering again with the same contact details gets their ticket back.
-        check(emailKey(had.email) === email && phoneKey(had.phone) === phoneKey(input.phone), "This student already has a ticket. Use \"Find my ticket\" with the email and phone used before.", 409);
-        res.json(ticketView(had)); return;
+        // The same student registering again with the same contact details (a second tap) gets their ticket back.
+        check(had.attendeeType === "student" && emailKey(had.email) === email && phoneKey(had.phone) === phoneKey(input.phone), alreadyTicketed([kid]), 409);
+        return { row: had, fresh: false };
       }
-      values = { ...base, attendeeType: "student", fullName: kid.name, admissionNumber: kid.studentId, className: kid.className ?? input.className?.trim() ?? "", studentPortalId: kid.id, partySize: 1, paymentMethod: "free", paymentStatus: "free" };
-    } else {
-      check(input.partySize >= 1 && input.partySize <= 10, "A family ticket admits 1 to 10 people.");
-      const [had] = await db.select().from(funfairRegistrations).where(and(eq(funfairRegistrations.studentPortalId, kid.id), eq(funfairRegistrations.attendeeType, "parent"), sql`right(regexp_replace(${funfairRegistrations.phone}, '\\D', '', 'g'), 10) = ${phoneKey(input.phone)}`));
-      if (had) { res.json(ticketView(had)); return; }
-      values = { ...base, attendeeType: "parent", childName: kid.name, admissionNumber: kid.studentId, className: kid.className ?? "", studentPortalId: kid.id, partySize: input.partySize, paymentMethod: "free", paymentStatus: "free" };
+      return { row: await insertTicket({ ...base, attendeeType: "student", fullName: kid.name, admissionNumber: kid.studentId, className: kid.className ?? input.className?.trim() ?? "", studentPortalId: kid.id, partySize: 1, paymentMethod: "free", paymentStatus: "free" }, tx), fresh: true };
+    });
+    if (out.fresh) void emailTicket(req, out.row);
+    res.json(ticketView(out.row)); return;
+  }
+  if (input.attendeeType === "parent") {
+    const typed = (input.admissionNumbers?.length ? input.admissionNumbers : [input.admissionNumber ?? ""]).map((a) => a.trim()).filter(Boolean);
+    check(typed.length, "Enter your child's admission number.");
+    check(typed.length <= 10, "Register up to 10 children on one family ticket.");
+    const kids: NonNullable<Awaited<ReturnType<typeof pupil>>>[] = [];
+    for (const a of typed) {
+      const kid = await pupil(a);
+      check(kid, notFound(a), 404);
+      if (!kids.some((k) => k.id === kid.id)) kids.push(kid);
     }
-  } else {
+    check(input.partySize >= kids.length && input.partySize <= 15, `A family ticket admits ${kids.length} to 15 people: count your ${kids.length === 1 ? "child" : `${kids.length} children`} and every adult coming.`);
+    const children: FunfairChild[] = kids.map((k) => ({ studentPortalId: k.id, name: k.name, admissionNumber: k.studentId, className: k.className ?? "" }));
+    const out = await db.transaction(async (tx) => {
+      await lockPupils(tx, kids.map((k) => k.id));
+      const held = new Map<number, FunfairRegistrationRecord>();
+      for (const k of kids) { const t = await ticketFor(tx, k.id); if (t) held.set(k.id, t); }
+      if (held.size) {
+        // A second tap of the same form (same children, same phone) gets the ticket back.
+        const [first] = held.values();
+        const same = held.size === kids.length && [...held.values()].every((t) => t.id === first.id) && first.attendeeType === "parent"
+          && phoneKey(first.phone) === phoneKey(input.phone) && (first.children.length || 1) === kids.length;
+        check(same, alreadyTicketed(kids.filter((k) => held.has(k.id))), 409);
+        return { row: first, fresh: false };
+      }
+      return { row: await insertTicket({ ...base, attendeeType: "parent", childName: kids.map((k) => k.name).join(", "), admissionNumber: kids.map((k) => k.studentId).join(", "),
+        className: [...new Set(kids.map((k) => k.className ?? "").filter(Boolean))].join(", "), studentPortalId: kids[0].id, children, partySize: input.partySize, paymentMethod: "free", paymentStatus: "free" }, tx), fresh: true };
+    });
+    if (out.fresh) void emailTicket(req, out.row);
+    res.json(ticketView(out.row)); return;
+  }
+  {
     const priced = priceGuests(input.packages ?? [], await packages(), input.partySize);
     check(!("error" in priced), "error" in priced ? priced.error : "");
     values = { ...base, attendeeType: "guest", partySize: input.partySize, packages: priced.lines, amountKobo: priced.total, paymentMethod: priced.total ? "transfer" : "free", paymentStatus: priced.total ? "pending" : "free" };
@@ -251,7 +310,9 @@ portalFunfairRouter.post("/funfair/gate/walkin", async (req, res) => {
   } else {
     const kid = await pupil(input.admissionNumber ?? "");
     check(kid, notFound(input.admissionNumber ?? ""), 404);
-    values = { ...base, attendeeType: input.attendeeType, ...(input.attendeeType === "student" ? { fullName: kid.name, partySize: 1 } : { childName: kid.name, partySize: Math.min(10, input.partySize) }),
+    const had = await ticketFor(db, kid.id);
+    check(!had, had ? `${kid.name} is already registered on ticket ${had.ticketCode}. Search or scan that ticket instead.` : "", 409);
+    values = { ...base, attendeeType: input.attendeeType, ...(input.attendeeType === "parent" ? { children: [{ studentPortalId: kid.id, name: kid.name, admissionNumber: kid.studentId, className: kid.className ?? "" }] } : {}), ...(input.attendeeType === "student" ? { fullName: kid.name, partySize: 1 } : { childName: kid.name, partySize: Math.min(10, input.partySize) }),
       admissionNumber: kid.studentId, className: kid.className ?? "", studentPortalId: kid.id, paymentMethod: "free", paymentStatus: "free" };
   }
   const row = await insertTicket(values);

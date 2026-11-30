@@ -83,6 +83,8 @@ import type {
   FunfairEvent,
   FunfairFindInput,
   FunfairPaymentInput,
+  FunfairPupilCheck,
+  FunfairPupilCheckInput,
   FunfairRegistrationInput,
   FunfairStaffTicket,
   FunfairTicket,
@@ -1174,6 +1176,74 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getRegisterFunfairMutationOptions(options));
+    }
+
+export const getCheckFunfairPupilUrl = () => {
+
+
+
+
+  return `/api/portal/funfair/pupil`
+}
+
+/**
+ * Check an admission number while registering. Says whether the pupil is on the school's records and whether they already have a Fun Fair ticket (their own or on a parent's family ticket). Shows a short name only.
+ */
+export const checkFunfairPupil = async (funfairPupilCheckInput: FunfairPupilCheckInput, options?: RequestInit): Promise<FunfairPupilCheck> => {
+
+  return customFetch<FunfairPupilCheck>(getCheckFunfairPupilUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(funfairPupilCheckInput)
+  }
+);}
+
+
+
+
+
+export const getCheckFunfairPupilMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkFunfairPupil>>, TError,{data: BodyType<FunfairPupilCheckInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof checkFunfairPupil>>, TError,{data: BodyType<FunfairPupilCheckInput>}, TContext> => {
+
+const mutationKey = ['checkFunfairPupil'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkFunfairPupil>>, {data: BodyType<FunfairPupilCheckInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  checkFunfairPupil(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CheckFunfairPupilMutationResult = NonNullable<Awaited<ReturnType<typeof checkFunfairPupil>>>
+    export type CheckFunfairPupilMutationBody = BodyType<FunfairPupilCheckInput>
+    export type CheckFunfairPupilMutationError = ErrorType<unknown>
+
+    export const useCheckFunfairPupil = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkFunfairPupil>>, TError,{data: BodyType<FunfairPupilCheckInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof checkFunfairPupil>>,
+        TError,
+        {data: BodyType<FunfairPupilCheckInput>},
+        TContext
+      > => {
+      return useMutation(getCheckFunfairPupilMutationOptions(options));
     }
 
 export const getFindFunfairTicketsUrl = () => {

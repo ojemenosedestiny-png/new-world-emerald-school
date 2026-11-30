@@ -24,6 +24,21 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/FunfairTicket" }
+  pupil:
+    post:
+      operationId: checkFunfairPupil
+      description: Check an admission number while registering. Says whether the pupil is on the school's records and whether they already have a Fun Fair ticket (their own or on a parent's family ticket). Shows a short name only.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FunfairPupilCheckInput" }
+      responses:
+        "200":
+          description: What the school's records say
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FunfairPupilCheck" }
   find:
     post:
       operationId: findFunfairTickets
@@ -175,10 +190,35 @@ schemas:
       phone: { type: string, maxLength: 40 }
       email: { type: string, maxLength: 200 }
       admissionNumber: { type: string, maxLength: 60 }
+      admissionNumbers:
+        type: array
+        description: A parent's children, all on one family ticket
+        maxItems: 10
+        items: { type: string, maxLength: 60 }
       childName: { type: string, maxLength: 120 }
       className: { type: string, maxLength: 60 }
       partySize: { type: integer, minimum: 1, maximum: 30 }
       packages: { type: array, maxItems: 10, items: { $ref: "#/components/schemas/FunfairPackageChoice" } }
+  FunfairPupilCheckInput:
+    type: object
+    required: [admissionNumber]
+    properties:
+      admissionNumber: { type: string, maxLength: 60 }
+  FunfairPupilCheck:
+    type: object
+    required: [found, registered]
+    properties:
+      found: { type: boolean }
+      registered: { type: boolean }
+      shortName: { type: string }
+      className: { type: string }
+  FunfairChild:
+    type: object
+    required: [name, admissionNumber, className]
+    properties:
+      name: { type: string }
+      admissionNumber: { type: string }
+      className: { type: string }
   FunfairFindInput:
     type: object
     required: [email, phone]
@@ -199,7 +239,7 @@ schemas:
       quantity: { type: integer }
   FunfairTicket:
     type: object
-    required: [ticketCode, viewKey, attendeeType, fullName, email, phone, admissionNumber, childName, className, partySize, packages, amountKobo, paymentMethod, paymentStatus, hasProof, checkedInCount, source, createdAt]
+    required: [ticketCode, viewKey, attendeeType, fullName, email, phone, admissionNumber, childName, className, children, partySize, packages, amountKobo, paymentMethod, paymentStatus, hasProof, checkedInCount, source, createdAt]
     properties:
       ticketCode: { type: string }
       viewKey: { type: string }
@@ -210,6 +250,7 @@ schemas:
       admissionNumber: { type: string }
       childName: { type: string }
       className: { type: string }
+      children: { type: array, items: { $ref: "#/components/schemas/FunfairChild" } }
       partySize: { type: integer }
       packages: { type: array, items: { $ref: "#/components/schemas/FunfairTicketLine" } }
       amountKobo: { type: integer }
@@ -303,6 +344,9 @@ components:
     FunfairPackageChoice: { $ref: "#/schemas/FunfairPackageChoice" }
     FunfairRegistrationInput: { $ref: "#/schemas/FunfairRegistrationInput" }
     FunfairFindInput: { $ref: "#/schemas/FunfairFindInput" }
+    FunfairPupilCheckInput: { $ref: "#/schemas/FunfairPupilCheckInput" }
+    FunfairPupilCheck: { $ref: "#/schemas/FunfairPupilCheck" }
+    FunfairChild: { $ref: "#/schemas/FunfairChild" }
     FunfairPaymentInput: { $ref: "#/schemas/FunfairPaymentInput" }
     FunfairTicketLine: { $ref: "#/schemas/FunfairTicketLine" }
     FunfairTicket: { $ref: "#/schemas/FunfairTicket" }

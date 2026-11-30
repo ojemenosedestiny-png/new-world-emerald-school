@@ -49,8 +49,8 @@ export const PUBLIC_PAGES: { path: string; title: string; description: string }[
   },
   {
     path: "/funfair",
-    title: "Fun Fair Tickets: Saturday 5 December | New World Emerald Private School",
-    description: "New World Emerald Fun Fair, Saturday 5 December 2026 at 9:00 AM, FOI Kubwa, Abuja. A Magical Christmas: free for students and parents, guest packages from N15,000. Register and get your ticket.",
+    title: "Fun Fair & Carol Party Tickets: Saturday 5 December | New World Emerald Private School",
+    description: "New World Emerald Fun Fair & Carol Party, Saturday 5 December 2026 at 9:00 AM, FOI Kubwa, Abuja. A Magical Christmas: free for students and parents, guest packages from N15,000. Register and get your ticket.",
   },
 ];
 

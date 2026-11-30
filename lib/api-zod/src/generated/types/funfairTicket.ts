@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { FunfairChild } from './funfairChild';
 import type { FunfairTicketAttendeeType } from './funfairTicketAttendeeType';
 import type { FunfairTicketLine } from './funfairTicketLine';
 import type { FunfairTicketPaymentMethod } from './funfairTicketPaymentMethod';
@@ -21,6 +22,7 @@ export interface FunfairTicket {
   admissionNumber: string;
   childName: string;
   className: string;
+  children: FunfairChild[];
   partySize: number;
   packages: FunfairTicketLine[];
   amountKobo: number;

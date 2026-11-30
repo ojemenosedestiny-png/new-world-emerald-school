@@ -3,7 +3,7 @@ import type { FunfairPackageLine, FunfairRegistrationRecord } from "@workspace/d
 
 /** The fair itself. Prices and packages live in the database (the office edits them); these never change. */
 export const FUNFAIR = {
-  title: "New World Emerald Fun Fair",
+  title: "New World Emerald Fun Fair & Carol Party",
   date: "Saturday 5 December 2026",
   time: "9:00 AM",
   venue: "Plot 1, Emerald Building, New World Crescent, Oygiene, Audu Avenue, FOI Kubwa, Abuja",
@@ -76,7 +76,7 @@ export function ticketEmail(r: FunfairRegistrationRecord, base: string, bank?: {
          <b>To complete your booking, transfer ${naira(r.amountKobo)}</b> to ${esc(bank.bankName)}, ${esc(bank.accountName)}, <b>${esc(bank.accountNumber)}</b>.
          Use <b>${esc(r.ticketCode)}</b> as the transfer narration, then upload the receipt from your ticket page. Your ticket becomes valid once the school confirms payment.</div>`
     : "";
-  const subject = valid ? `Your Fun Fair ticket ${r.ticketCode}` : `Your Fun Fair booking ${r.ticketCode}: payment needed`;
+  const subject = valid ? `Your Fun Fair & Carol Party ticket ${r.ticketCode}` : `Your Fun Fair & Carol Party booking ${r.ticketCode}: payment needed`;
   const html = `<!doctype html><html><body style="margin:0;background:#FFF6E0;font-family:Arial,Helvetica,sans-serif">
   <div style="max-width:560px;margin:0 auto;padding:24px 16px">
     <div style="background:#0F4D2A;border-radius:18px 18px 0 0;padding:20px 22px;color:#fff">
@@ -85,7 +85,7 @@ export function ticketEmail(r: FunfairRegistrationRecord, base: string, bank?: {
         <td style="padding-left:12px"><div style="font-size:16px;font-weight:700;letter-spacing:.5px">NEW WORLD EMERALD PRIVATE SCHOOL</div>
           <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#F5B800;margin-top:4px">${esc(FUNFAIR.motto.toUpperCase())}</div></td>
       </tr></table>
-      <div style="font-size:26px;font-weight:800;color:#F5B800;margin-top:16px">Fun Fair Ticket</div>
+      <div style="font-size:26px;font-weight:800;color:#F5B800;margin-top:16px">Fun Fair &amp; Carol Party Ticket</div>
       <div style="font-size:13px;opacity:.85;margin-top:4px">${esc(FUNFAIR.theme)}</div>
     </div>
     <div style="background:#fff;border-radius:0 0 18px 18px;padding:22px;border:1px solid #e6dcc0;border-top:0">
@@ -98,6 +98,7 @@ export function ticketEmail(r: FunfairRegistrationRecord, base: string, bank?: {
       <table role="presentation" style="width:100%;margin-top:16px;border-collapse:collapse">
         ${row("Name", esc(r.fullName))}
         ${row("Ticket type", esc(TYPE_LABEL[r.attendeeType] ?? r.attendeeType))}
+        ${r.children?.length ? row(r.children.length === 1 ? "Child" : "Children", r.children.map((c) => `${esc(c.name)} (${esc(c.admissionNumber)})`).join("<br>")) : ""}
         ${row("People admitted", String(r.partySize))}
         ${r.packages.length ? row("Packages", lines) : ""}
         ${row("Amount", r.amountKobo ? naira(r.amountKobo) : "Free")}

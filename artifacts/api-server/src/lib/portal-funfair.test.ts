@@ -40,7 +40,10 @@ test("fun fair: registration, transfer payments, walk-ins and the gate", async (
   try {
     const [cls] = await db.insert(portalClasses).values({ name: `${marker} JSS 1A` }).returning();
     classIds.push(cls.id);
-    const [kid] = await db.insert(portalStudents).values({ studentId: `${marker}/00126`, name: "Faizallah Hassan", classId: cls.id, passwordHash: "x", mustChangePassword: false }).returning();
+    const pupils = await db.insert(portalStudents).values([
+      ["00126", "Faizallah Hassan"], ["00201", "Amina Bello"], ["00301", "Tobi Okafor"], ["00302", "Zara Okafor"], ["00303", "Musa Okafor"], ["00401", "Grace Eze"], ["00501", "Ife Ade"],
+    ].map(([n, name]) => ({ studentId: `${marker}/${n}`, name, classId: cls.id, passwordHash: "x", mustChangePassword: false }))).returning();
+    const [kid, amina, tobi, zara, musa, grace, ife] = pupils;
     await db.insert(portalTeachers).values({ email: teacher, name: `${marker} Gate Teacher`, classIds: [] });
 
     // The office opens registration and sets the account guests pay into.
@@ -64,10 +67,46 @@ test("fun fair: registration, transfer payments, walk-ins and the gate", async (
     assert.equal(unknown.status, 404);
     assert.match(unknown.data.error, /register as a Guest/);
 
-    // A student: free, their name from the school's records; a second student registration for them is refused.
-    const student = await call("/funfair/register", "POST", { attendeeType: "student", fullName: "Faiz", phone: "09060516753", email: emails("student"), admissionNumber: kid.studentId, className: "JSS 1A", partySize: 1 });
-    assert.deepEqual([student.status, student.data.fullName, student.data.paymentStatus], [200, "Faizallah Hassan", "free"]);
-    assert.equal((await call("/funfair/register", "POST", { attendeeType: "student", fullName: "Another Name", phone: "08000000000", email: emails("other"), admissionNumber: kid.studentId, partySize: 1 })).status, 409);
+    // Each pupil is on one ticket only: Faiz is on his mother's family ticket, so he cannot get his own.
+    const faizAgain = await call("/funfair/register", "POST", { attendeeType: "student", fullName: "Faiz", phone: "09060516753", email: emails("student"), admissionNumber: kid.studentId, partySize: 1 });
+    assert.equal(faizAgain.status, 409);
+    assert.match(faizAgain.data.error, /Faizallah H\. .* already registered/);
+
+    // The form checks an admission number while it is typed: found or not, already registered or not, a short name only.
+    const pupilCheck = async (admissionNumber: string) => (await call("/funfair/pupil", "POST", { admissionNumber })).data;
+    assert.deepEqual(await pupilCheck(kid.studentId.toLowerCase()), { found: true, registered: true, shortName: "Faizallah H.", className: cls.name });
+    assert.deepEqual(await pupilCheck(amina.studentId), { found: true, registered: false, shortName: "Amina B.", className: cls.name });
+    assert.deepEqual(await pupilCheck("NOPE/1"), { found: false, registered: false });
+
+    // A student: free, their name from the school's records; registering again with the same details gives the same
+    // ticket, and anyone else using that ID is refused.
+    const studentBody = { attendeeType: "student", fullName: "Amina", phone: "09060516753", email: emails("student"), admissionNumber: amina.studentId, className: "JSS 1A", partySize: 1 };
+    const student = await call("/funfair/register", "POST", studentBody);
+    assert.deepEqual([student.status, student.data.fullName, student.data.paymentStatus], [200, "Amina Bello", "free"]);
+    assert.equal((await call("/funfair/register", "POST", studentBody)).data.ticketCode, student.data.ticketCode);
+    assert.equal((await call("/funfair/register", "POST", { ...studentBody, fullName: "Another Name", phone: "08000000000", email: emails("other") })).status, 409);
+    assert.equal((await pupilCheck(amina.studentId)).registered, true);
+
+    // A parent with several children registers them all at once, on one family ticket.
+    const familyBody = { attendeeType: "parent", fullName: "Mr Okafor", phone: "08031112222", email: emails("family"), admissionNumbers: [tobi.studentId, zara.studentId, musa.studentId, ` ${tobi.studentId.toLowerCase()}`], partySize: 5 };
+    assert.equal((await call("/funfair/register", "POST", { ...familyBody, partySize: 2 })).status, 400, "everyone coming includes the three children");
+    const family = await call("/funfair/register", "POST", familyBody);
+    assert.equal(family.status, 200, JSON.stringify(family.data));
+    assert.deepEqual(family.data.children.map((c: { name: string }) => c.name), ["Tobi Okafor", "Zara Okafor", "Musa Okafor"]);
+    assert.deepEqual([family.data.partySize, family.data.childName, family.data.paymentStatus], [5, "Tobi Okafor, Zara Okafor, Musa Okafor", "free"]);
+    assert.equal((await call("/funfair/register", "POST", familyBody)).data.ticketCode, family.data.ticketCode, "a second tap gives the same ticket");
+    for (const c of [tobi, zara, musa]) assert.equal((await pupilCheck(c.studentId)).registered, true);
+    // Another form with one of them on it is refused, naming that child, and nobody on it is registered.
+    const clash = await call("/funfair/register", "POST", { ...familyBody, phone: "07000000000", admissionNumbers: [grace.studentId, zara.studentId], partySize: 3 });
+    assert.equal(clash.status, 409);
+    assert.match(clash.data.error, /Zara O\./);
+    assert.equal((await pupilCheck(grace.studentId)).registered, false);
+    const famRow = await db.select().from(funfairRegistrations).where(eq(funfairRegistrations.ticketCode, family.data.ticketCode));
+    assert.equal(famRow[0].children.length, 3);
+
+    // Two registrations for the same pupil at the same moment: only one gets a ticket.
+    const race = await Promise.all(["1", "2"].map((n) => call("/funfair/register", "POST", { ...studentBody, admissionNumber: ife.studentId, phone: `0810000000${n}`, email: emails("race" + n) })));
+    assert.deepEqual(race.map((r) => r.status).sort(), [200, 409]);
 
     // A guest: one package per person, waiting for the transfer.
     const guestBody = { attendeeType: "guest", fullName: "Mr Okoro", phone: "08131850593", email: emails("guest"), partySize: 2, packages: [{ packageId: full.id, quantity: 1 }, { packageId: food.id, quantity: 1 }] };
@@ -140,7 +179,11 @@ test("fun fair: registration, transfer payments, walk-ins and the gate", async (
     assert.equal((await call("/funfair/admin", "POST", { action: "saveSettings", settings: { registrationOpen: false } }, "admin")).status, 200);
     assert.equal((await call("/funfair/event")).data.open, false);
     assert.equal((await call("/funfair/register", "POST", { ...guestBody, email: emails("late") })).status, 409);
-    assert.equal((await call("/funfair/gate/walkin", "POST", { attendeeType: "student", fullName: "Walk In Pupil", partySize: 1, admissionNumber: kid.studentId, paymentMethod: "free" }, "teacher")).status, 200);
+    // At the gate too: a pupil already registered is pointed to their ticket; a new pupil gets one.
+    const dupWalk = await call("/funfair/gate/walkin", "POST", { attendeeType: "student", fullName: "Walk In Pupil", partySize: 1, admissionNumber: kid.studentId, paymentMethod: "free" }, "teacher");
+    assert.equal(dupWalk.status, 409);
+    assert.ok(dupWalk.data.error.includes(parent.data.ticketCode), dupWalk.data.error);
+    assert.equal((await call("/funfair/gate/walkin", "POST", { attendeeType: "student", fullName: "Walk In Pupil", partySize: 1, admissionNumber: grace.studentId, paymentMethod: "free" }, "teacher")).status, 200);
   } finally {
     server.close();
     await db.delete(funfairRegistrations).where(like(funfairRegistrations.email, `%-${m}@example.test`));

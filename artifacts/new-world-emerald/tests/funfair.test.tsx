@@ -11,12 +11,13 @@ const event = {
   bannerDesktop: "/images/funfair/banner.webp", bannerMobile: "/images/funfair/banner-mobile.webp",
   packages: [{ id: 1, name: "Full Emerald Package", description: "", priceKobo: 3_000_000, active: true }, { id: 2, name: "Food Only", description: "", priceKobo: 1_500_000, active: true }],
 };
-const api = vi.hoisted(() => ({ register: vi.fn() }));
+const api = vi.hoisted(() => ({ register: vi.fn(), check: vi.fn() }));
 vi.mock("@workspace/api-client-react", async (original) => ({
   ...await original<typeof import("@workspace/api-client-react")>(),
   useGetFunfairEvent: () => ({ data: event, isLoading: false }),
   useRegisterFunfair: () => ({ mutate: api.register, isPending: false }),
   useFindFunfairTickets: () => ({ mutate: vi.fn(), isPending: false }),
+  checkFunfairPupil: api.check,
 }));
 vi.mock("@/components/Layout", () => ({ Navbar: () => null, Footer: () => null }));
 const wrap = (c: ReactNode) => <QueryClientProvider client={new QueryClient()}>{c}</QueryClientProvider>;
@@ -41,7 +42,7 @@ it("an admission number that is not found offers to register as a guest", async 
   render(wrap(<FunFair />));
   fireEvent.click(screen.getByTestId("funfair-kind-parent"));
   fireEvent.change(screen.getByTestId("input-ff-name"), { target: { value: "Mrs Hassan" } });
-  fireEvent.change(screen.getByTestId("input-ff-admission"), { target: { value: "X1" } });
+  fireEvent.change(screen.getByTestId("input-ff-child-0"), { target: { value: "X1" } });
   fireEvent.click(screen.getByTestId("button-ff-submit"));
   await waitFor(() => expect(screen.getByTestId("text-ff-problem").textContent).toContain("could not find a pupil"));
   fireEvent.click(screen.getByTestId("button-ff-as-guest"));
@@ -66,4 +67,35 @@ it("the banners load under their new names, so a saved old picture (it said Frid
   expect(source.getAttribute("srcset")).toContain("/images/funfair/banner-mobile-sat.webp");
   expect(bannerSrc("https://res.cloudinary.com/x/banner.jpg", BANNER.desktop)).toBe("https://res.cloudinary.com/x/banner.jpg");
   expect(bannerSrc(undefined, BANNER.desktop)).toContain("banner-sat.webp");
+});
+
+it("a student ID that already has a ticket is flagged while typing, and cannot be registered again", async () => {
+  api.check.mockResolvedValue({ found: true, registered: true, shortName: "Ada O.", className: "Year 8 Amber" });
+  render(wrap(<FunFair />));
+  fireEvent.click(screen.getByTestId("funfair-kind-student"));
+  fireEvent.change(screen.getByTestId("input-ff-name"), { target: { value: "Ada Obi" } });
+  fireEvent.change(screen.getByTestId("input-ff-admission"), { target: { value: "NW/SEC/24/00126" } });
+  await waitFor(() => expect(screen.getByTestId("input-ff-admission-status").textContent).toContain("Already registered: Ada O."));
+  expect(api.check).toHaveBeenCalledWith({ admissionNumber: "NW/SEC/24/00126" });
+  fireEvent.click(screen.getByTestId("button-ff-submit"));
+  expect(screen.getByTestId("text-ff-problem").textContent).toContain("already registered");
+  expect(api.register).not.toHaveBeenCalled();
+});
+
+it("a parent registers all their children on one family ticket", async () => {
+  const kids: Record<string, string> = { "NW/PRI/24/00001": "Tobi H.", "NW/PRI/24/00002": "Zara H.", "NW/SEC/23/00003": "Musa H." };
+  api.check.mockImplementation(async ({ admissionNumber }: { admissionNumber: string }) => ({ found: true, registered: false, shortName: kids[admissionNumber], className: "Year 3" }));
+  render(wrap(<FunFair />));
+  fireEvent.click(screen.getByTestId("funfair-kind-parent"));
+  fireEvent.change(screen.getByTestId("input-ff-name"), { target: { value: "Mrs Hassan" } });
+  fireEvent.click(screen.getByTestId("button-ff-add-child"));
+  fireEvent.click(screen.getByTestId("button-ff-add-child"));
+  Object.keys(kids).forEach((adm, i) => fireEvent.change(screen.getByTestId("input-ff-child-" + i), { target: { value: adm } }));
+  await waitFor(() => expect(screen.getByTestId("input-ff-child-2-status").textContent).toContain("Musa H."));
+  expect(screen.getByTestId("text-ff-family").textContent).toBe("4");
+  expect(screen.getByTestId("button-ff-submit").textContent).toContain("3 children");
+  // One can be taken off again.
+  fireEvent.click(screen.getByTestId("input-ff-child-1-remove"));
+  fireEvent.click(screen.getByTestId("button-ff-submit"));
+  expect(api.register).toHaveBeenCalledWith({ data: expect.objectContaining({ attendeeType: "parent", admissionNumbers: ["NW/PRI/24/00001", "NW/SEC/23/00003"], partySize: 3 }) }, expect.anything());
 });

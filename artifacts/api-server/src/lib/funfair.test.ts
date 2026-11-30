@@ -33,7 +33,7 @@ test("fun fair: guests pay for one active package per person", () => {
 test("fun fair: the ticket email carries the QR, the link and safe text", () => {
   const r = {
     id: 1, ticketCode: "NWE-FF-4K7Q2", viewKey: "k3y", attendeeType: "guest", fullName: "Ada <b>Obi</b>", phone: "0906", email: "ada@example.com", admissionNumber: "", childName: "", className: "",
-    studentPortalId: null, partySize: 2, packages: [{ packageId: 1, name: "Food Only", priceKobo: 15_000_00, quantity: 2 }], amountKobo: 30_000_00, paymentMethod: "transfer", paymentStatus: "pending",
+    studentPortalId: null, children: [], partySize: 2, packages: [{ packageId: 1, name: "Food Only", priceKobo: 15_000_00, quantity: 2 }], amountKobo: 30_000_00, paymentMethod: "transfer", paymentStatus: "pending",
     transferReference: null, proofImageId: null, confirmedBy: null, confirmedAt: null, source: "online", checkedInCount: 0, checkedInAt: null, checkedInBy: null, checkinLog: [], createdBy: "online", emailSentAt: null, createdAt: new Date(),
   };
   const mail = ticketEmail(r, "https://school.example", { bankName: "Zenith", accountName: "New World Emerald", accountNumber: "1234567890" });
@@ -43,5 +43,5 @@ test("fun fair: the ticket email carries the QR, the link and safe text", () => 
   assert.ok(mail.html.includes("https://school.example/logo.jpg"));
   assert.ok(mail.html.includes("1234567890"));
   assert.ok(!mail.html.includes("<b>Obi</b>") && mail.html.includes("Ada &lt;b&gt;Obi&lt;/b&gt;"), "names are escaped");
-  assert.match(ticketEmail({ ...r, paymentStatus: "paid" }, "https://school.example").subject, /Your Fun Fair ticket NWE-FF-4K7Q2/);
+  assert.match(ticketEmail({ ...r, paymentStatus: "paid" }, "https://school.example").subject, /Your Fun Fair & Carol Party ticket NWE-FF-4K7Q2/);
 });

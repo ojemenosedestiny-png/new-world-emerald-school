@@ -21,6 +21,12 @@ export interface FunfairRegistrationInput {
   email: string;
   /** @maxLength 60 */
   admissionNumber?: string;
+  /**
+     * A parent's children, all on one family ticket
+     * @maxItems 10
+     * @items.maxLength 60
+     */
+  admissionNumbers?: string[];
   /** @maxLength 120 */
   childName?: string;
   /** @maxLength 60 */

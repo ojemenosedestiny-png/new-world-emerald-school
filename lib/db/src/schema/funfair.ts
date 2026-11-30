@@ -33,6 +33,8 @@ export type FunfairSettingsRecord = typeof funfairSettings.$inferSelect;
 
 export interface FunfairPackageLine { packageId: number; name: string; priceKobo: number; quantity: number }
 export interface FunfairCheckin { count: number; by: string; at: string }
+/** A pupil on a parent's family ticket. Each pupil is on one ticket only (their own, or one family ticket). */
+export interface FunfairChild { studentPortalId: number; name: string; admissionNumber: string; className: string }
 
 export const funfairRegistrations = pgTable("funfair_registrations", {
   id: serial("id").primaryKey(),
@@ -48,6 +50,8 @@ export const funfairRegistrations = pgTable("funfair_registrations", {
   childName: text("child_name").notNull().default(""),
   className: text("class_name").notNull().default(""),
   studentPortalId: integer("student_portal_id"),
+  // A parent's children on this family ticket (studentPortalId and the text columns above hold the first one).
+  children: jsonb("children").$type<FunfairChild[]>().notNull().default([]),
   partySize: integer("party_size").notNull().default(1),
   packages: jsonb("packages").$type<FunfairPackageLine[]>().notNull().default([]),
   amountKobo: integer("amount_kobo").notNull().default(0),
