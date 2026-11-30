@@ -234,10 +234,10 @@ export default function FunFair() {
     <div className="min-h-screen" style={{ background: FF.cream }}>
       <Navbar solid />
       <main className="pt-20 lg:pt-24">
-        <a href="#register" className="block" aria-label="Fun Fair and Carol Party tickets now open: register and get your ticket" data-testid="link-funfair-banner">
+        <a href="#register" className="block" aria-label="Christmas Carol and Parent Appreciation tickets now open: register and get your ticket" data-testid="link-funfair-banner">
           <picture>
             <source media="(max-width: 767px)" srcSet={mobile} width={1080} height={1350} />
-            <img src={desktop} width={1920} height={720} alt="New World Emerald Fun Fair & Carol Party, Saturday 5th December, 9:00 AM, FOI Kubwa, Abuja. A Magical Christmas. Fun Fair tickets now open." className="h-auto w-full" fetchPriority="high" />
+            <img src={desktop} width={1920} height={720} alt="New World Emerald Fun Fair & Carol Party, Saturday 5th December, 9:00 AM, FOI Kubwa, Abuja. A Magical Christmas. Christmas Carol and Parent Appreciation tickets now open." className="h-auto w-full" fetchPriority="high" />
           </picture>
         </a>
 

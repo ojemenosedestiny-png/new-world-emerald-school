@@ -63,10 +63,10 @@ it("the banners load under their new names, so a saved old picture (it said Frid
   const { container } = render(wrap(<FunFair />));
   const img = container.querySelector('[data-testid="link-funfair-banner"] img') as HTMLImageElement;
   const source = container.querySelector('[data-testid="link-funfair-banner"] source') as HTMLSourceElement;
-  expect(img.getAttribute("src")).toContain("/images/funfair/banner-sat.webp");
-  expect(source.getAttribute("srcset")).toContain("/images/funfair/banner-mobile-sat.webp");
+  expect(img.getAttribute("src")).toContain("/images/funfair/banner-carol.webp");
+  expect(source.getAttribute("srcset")).toContain("/images/funfair/banner-mobile-carol.webp");
   expect(bannerSrc("https://res.cloudinary.com/x/banner.jpg", BANNER.desktop)).toBe("https://res.cloudinary.com/x/banner.jpg");
-  expect(bannerSrc(undefined, BANNER.desktop)).toContain("banner-sat.webp");
+  expect(bannerSrc(undefined, BANNER.desktop)).toContain("banner-carol.webp");
 });
 
 it("a student ID that already has a ticket is flagged while typing, and cannot be registered again", async () => {

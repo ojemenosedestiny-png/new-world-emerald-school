@@ -22,8 +22,11 @@ export const FUNFAIR = {
  * The school's own banners, under new names whenever the picture changes, so browsers and Cloudflare that saved
  * the old picture (it said Friday) fetch the new one. A banner the office set to its own link is left alone.
  */
-export const BANNER = { desktop: "/images/funfair/banner-sat.webp", mobile: "/images/funfair/banner-mobile-sat.webp" };
-const OLD_BANNERS: Record<string, string> = { "/images/funfair/banner.webp": BANNER.desktop, "/images/funfair/banner-mobile.webp": BANNER.mobile };
+export const BANNER = { desktop: "/images/funfair/banner-carol.webp", mobile: "/images/funfair/banner-mobile-carol.webp" };
+const OLD_BANNERS: Record<string, string> = {
+  "/images/funfair/banner.webp": BANNER.desktop, "/images/funfair/banner-mobile.webp": BANNER.mobile,
+  "/images/funfair/banner-sat.webp": BANNER.desktop, "/images/funfair/banner-mobile-sat.webp": BANNER.mobile,
+};
 export function bannerSrc(path: string | undefined, fallback: string) {
   const p = OLD_BANNERS[path ?? ""] ?? (path || fallback);
   return /^https?:\/\//i.test(p) ? p : asset(p);
