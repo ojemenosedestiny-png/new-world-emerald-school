@@ -17,6 +17,16 @@ export const FUNFAIR = {
   // The day after the fair: the homepage stops promoting it.
   endsAt: new Date("2026-12-06T00:00:00+01:00"),
 };
+/**
+ * The school's own banners, under new names whenever the picture changes, so browsers and Cloudflare that saved
+ * the old picture (it said Friday) fetch the new one. A banner the office set to its own link is left alone.
+ */
+export const BANNER = { desktop: "/images/funfair/banner-sat.webp", mobile: "/images/funfair/banner-mobile-sat.webp" };
+const OLD_BANNERS: Record<string, string> = { "/images/funfair/banner.webp": BANNER.desktop, "/images/funfair/banner-mobile.webp": BANNER.mobile };
+export function bannerSrc(path: string | undefined, fallback: string) {
+  const p = OLD_BANNERS[path ?? ""] ?? (path || fallback);
+  return /^https?:\/\//i.test(p) ? p : asset(p);
+}
 export const FF = { emerald: "#1B7A3E", dark: "#0F4D2A", red: "#E63B2E", gold: "#F5B800", sky: "#4FB3E8", cream: "#FFF6E0" };
 
 export const naira = (kobo: number) => "₦" + (kobo / 100).toLocaleString("en-NG", { maximumFractionDigits: 0 });

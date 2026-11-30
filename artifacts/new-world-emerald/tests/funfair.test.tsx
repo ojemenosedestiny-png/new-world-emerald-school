@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ApiError } from "@workspace/api-client-react";
 import FunFair from "../src/pages/FunFair";
-import { TicketCard } from "../src/components/funfair/shared";
+import { BANNER, bannerSrc, TicketCard } from "../src/components/funfair/shared";
 
 const event = {
   open: true, closesAt: "2026-12-04T22:59:59Z", bankName: "Test Bank", accountName: "New World Emerald", accountNumber: "0123456789", paymentNote: "",
@@ -56,4 +56,14 @@ it("the ticket shows the code, QR, status and details", () => {
   expect(screen.getByTestId("text-ticket-status").textContent).toBe("Waiting for payment confirmation");
   expect(screen.getByTestId("img-ticket-qr").getAttribute("src")).toContain("/api/portal/funfair/tickets/NWE-FF-4K7Q2/k/qr.png");
   expect(screen.getByTestId("funfair-ticket").textContent).toContain("2 × Food Only");
+});
+
+it("the banners load under their new names, so a saved old picture (it said Friday) is not shown", () => {
+  const { container } = render(wrap(<FunFair />));
+  const img = container.querySelector('[data-testid="link-funfair-banner"] img') as HTMLImageElement;
+  const source = container.querySelector('[data-testid="link-funfair-banner"] source') as HTMLSourceElement;
+  expect(img.getAttribute("src")).toContain("/images/funfair/banner-sat.webp");
+  expect(source.getAttribute("srcset")).toContain("/images/funfair/banner-mobile-sat.webp");
+  expect(bannerSrc("https://res.cloudinary.com/x/banner.jpg", BANNER.desktop)).toBe("https://res.cloudinary.com/x/banner.jpg");
+  expect(bannerSrc(undefined, BANNER.desktop)).toContain("banner-sat.webp");
 });

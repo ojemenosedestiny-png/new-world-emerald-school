@@ -6,7 +6,7 @@ import { Navbar, Footer } from "@/components/Layout";
 import { usePageTitle } from "@/lib/pageTitle";
 import { errorMessage } from "@/portal/lib";
 import { asset } from "@/lib/asset";
-import { EventFacts, FF, FUNFAIR, STATUS, TYPE_LABEL, naira, ticketPath } from "@/components/funfair/shared";
+import { BANNER, bannerSrc, EventFacts, FF, FUNFAIR, STATUS, TYPE_LABEL, naira, ticketPath } from "@/components/funfair/shared";
 
 type Kind = "parent" | "student" | "guest";
 const field = "w-full rounded-xl border-2 border-[#0F4D2A]/15 bg-white px-4 py-3 text-base text-[#0F4D2A] outline-none transition focus:border-[#1B7A3E] focus:ring-4 focus:ring-[#1B7A3E]/15";
@@ -164,8 +164,8 @@ function FindTicket() {
 export default function FunFair() {
   usePageTitle("Fun Fair Tickets | New World Emerald Private School");
   const ev = useGetFunfairEvent({ query: { queryKey: getGetFunfairEventQueryKey(), staleTime: 60_000 } });
-  const desktop = asset(ev.data?.bannerDesktop ?? "/images/funfair/banner.webp");
-  const mobile = asset(ev.data?.bannerMobile ?? "/images/funfair/banner-mobile.webp");
+  const desktop = bannerSrc(ev.data?.bannerDesktop, BANNER.desktop);
+  const mobile = bannerSrc(ev.data?.bannerMobile, BANNER.mobile);
   return (
     <div className="min-h-screen" style={{ background: FF.cream }}>
       <Navbar solid />

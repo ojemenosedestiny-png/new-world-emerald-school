@@ -6,9 +6,11 @@ import { festiveHidden, festiveMode, FESTIVE_STORE, isFestiveSeason, seasonKey }
 beforeEach(() => localStorage.clear());
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
-it("runs from 1 December to 6 January only", () => {
-  expect(isFestiveSeason(new Date(2026, 10, 30, 23))).toBe(false);
+it("runs from 30 November to 6 January only", () => {
+  expect(isFestiveSeason(new Date(2026, 10, 29, 23))).toBe(false);
+  expect(isFestiveSeason(new Date(2026, 10, 30, 0, 5))).toBe(true);
   expect(isFestiveSeason(new Date(2026, 11, 1, 0, 5))).toBe(true);
+  expect(seasonKey(new Date(2026, 10, 30))).toBe("2026");
   expect(isFestiveSeason(new Date(2026, 11, 25))).toBe(true);
   expect(isFestiveSeason(new Date(2027, 0, 6, 22))).toBe(true);
   expect(isFestiveSeason(new Date(2027, 0, 7))).toBe(false);
@@ -51,7 +53,7 @@ it("the portal gets the light version: snow and the tree, no sticker", () => {
 
 it("shows nothing outside the season", () => {
   vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(new Date(2026, 10, 30, 10));
+  vi.setSystemTime(new Date(2026, 10, 29, 10));
   render(<Festive mode="full" />);
   expect(screen.queryByTestId("festive-layer")).toBeNull();
 });

@@ -1,10 +1,10 @@
 /** When and where the Christmas decorations show. Kept tiny: the decorations themselves load only when needed. */
 export type FestiveMode = "full" | "lite";
 
-/** 1 December to 6 January (Epiphany), in the visitor's own time. */
+/** 30 November to 6 January (Epiphany), in the visitor's own time. */
 export function isFestiveSeason(now = new Date()) {
   const m = now.getMonth(), d = now.getDate();
-  return m === 11 || (m === 0 && d <= 6);
+  return m === 11 || (m === 10 && d >= 30) || (m === 0 && d <= 6);
 }
 /** The season a date belongs to (December's year), so hiding the decorations lasts one season only. */
 export const seasonKey = (now = new Date()) => String(now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear());
