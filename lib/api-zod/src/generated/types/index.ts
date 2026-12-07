@@ -475,6 +475,7 @@ export * from './reportWorkspace';
 export * from './reportWorkspaceCardsItem';
 export * from './reportWorkspaceCardsItemTraits';
 export * from './reportWorkspaceClassesItem';
+export * from './reportWorkspaceClassGradingScaleItem';
 export * from './reportWorkspaceGradingScaleItem';
 export * from './reportWorkspaceResultsItem';
 export * from './reportWorkspaceResultsItemSubjectsItem';

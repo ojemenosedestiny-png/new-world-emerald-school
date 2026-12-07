@@ -1722,6 +1722,13 @@ export const getReportWorkspaceResponseGradingScaleItemGradeMax = 4;
 
 export const getReportWorkspaceResponseGradingScaleItemRemarkMax = 40;
 
+export const getReportWorkspaceResponseClassGradingScaleItemMinMin = 0;
+export const getReportWorkspaceResponseClassGradingScaleItemMinMax = 100;
+
+export const getReportWorkspaceResponseClassGradingScaleItemGradeMax = 4;
+
+export const getReportWorkspaceResponseClassGradingScaleItemRemarkMax = 40;
+
 export const getReportWorkspaceResponseScoresItemCommentMax = 300;
 
 export const getReportWorkspaceResponseScoresItemTotalMin = 0;
@@ -1759,6 +1766,11 @@ export const GetReportWorkspaceResponse = zod.object({
   "grade": zod.string().min(1).max(getReportWorkspaceResponseGradingScaleItemGradeMax),
   "remark": zod.string().max(getReportWorkspaceResponseGradingScaleItemRemarkMax)
 })),
+  "classGradingScale": zod.array(zod.object({
+  "min": zod.number().min(getReportWorkspaceResponseClassGradingScaleItemMinMin).max(getReportWorkspaceResponseClassGradingScaleItemMinMax),
+  "grade": zod.string().min(1).max(getReportWorkspaceResponseClassGradingScaleItemGradeMax),
+  "remark": zod.string().max(getReportWorkspaceResponseClassGradingScaleItemRemarkMax)
+})).describe('The grades this class\'s results use: the school\'s scale (gradingScale) for secondary classes, the fixed primary scale for primary classes'),
   "principalName": zod.string(),
   "principalSignature": zod.string().nullable(),
   "scheme": zod.enum(['primary', 'secondary']).describe('primary (Year 1 to 6): First Half Term (ca) and Second Half Term (exam) out of 100, final = their average, no positions; secondary: CA + exam with positions'),
@@ -4070,6 +4082,13 @@ export const getPrincipalReportCardsResponseGradingScaleItemGradeMax = 4;
 
 export const getPrincipalReportCardsResponseGradingScaleItemRemarkMax = 40;
 
+export const getPrincipalReportCardsResponseClassGradingScaleItemMinMin = 0;
+export const getPrincipalReportCardsResponseClassGradingScaleItemMinMax = 100;
+
+export const getPrincipalReportCardsResponseClassGradingScaleItemGradeMax = 4;
+
+export const getPrincipalReportCardsResponseClassGradingScaleItemRemarkMax = 40;
+
 export const getPrincipalReportCardsResponseScoresItemCommentMax = 300;
 
 export const getPrincipalReportCardsResponseScoresItemTotalMin = 0;
@@ -4107,6 +4126,11 @@ export const GetPrincipalReportCardsResponse = zod.object({
   "grade": zod.string().min(1).max(getPrincipalReportCardsResponseGradingScaleItemGradeMax),
   "remark": zod.string().max(getPrincipalReportCardsResponseGradingScaleItemRemarkMax)
 })),
+  "classGradingScale": zod.array(zod.object({
+  "min": zod.number().min(getPrincipalReportCardsResponseClassGradingScaleItemMinMin).max(getPrincipalReportCardsResponseClassGradingScaleItemMinMax),
+  "grade": zod.string().min(1).max(getPrincipalReportCardsResponseClassGradingScaleItemGradeMax),
+  "remark": zod.string().max(getPrincipalReportCardsResponseClassGradingScaleItemRemarkMax)
+})).describe('The grades this class\'s results use: the school\'s scale (gradingScale) for secondary classes, the fixed primary scale for primary classes'),
   "principalName": zod.string(),
   "principalSignature": zod.string().nullable(),
   "scheme": zod.enum(['primary', 'secondary']).describe('primary (Year 1 to 6): First Half Term (ca) and Second Half Term (exam) out of 100, final = their average, no positions; secondary: CA + exam with positions'),

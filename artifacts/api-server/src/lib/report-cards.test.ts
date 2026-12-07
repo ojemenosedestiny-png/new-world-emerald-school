@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { AFFECTIVE_TRAITS, GRADE_SCALE, buildClassReport, gradeFor, rank, schemeFor, schemeMaxima, schemePossible, traitsProblem, validScorePart, nextStatus, scaleProblem, signatureProblem } from "./report-cards";
+import { AFFECTIVE_TRAITS, GRADE_SCALE, PRIMARY_GRADE_SCALE, buildClassReport, gradeFor, rank, scaleFor, schemeFor, schemeMaxima, schemePossible, traitsProblem, validScorePart, nextStatus, scaleProblem, signatureProblem } from "./report-cards";
 
 test("grades follow the school scale at every boundary", () => {
   const cases: [number, string, string][] = [
@@ -139,4 +139,19 @@ test("primary (Year 1 to 6): Mid-term and End-term out of 100, final is their av
   assert.equal(report.students.find((s) => s.studentId === 2)!.position, null);
   assert.equal(report.ranked, 2);
   assert.deepEqual(report.subjectStats.find((s) => s.subjectId === 10), { subjectId: 10, average: 88.8, highest: 92.5, lowest: 85, entries: 2 });
+});
+
+test("primary classes use the primary scale at every boundary; secondary keeps the school's scale", () => {
+  const cases: [number, string][] = [
+    [100, "A"], [94, "A"], [93.9, "A-"], [90, "A-"], [89, "B+"], [87, "B+"], [86, "B"], [84, "B"], [83, "B-"], [80, "B-"],
+    [79, "C+"], [77, "C+"], [76, "C"], [74, "C"], [73, "C-"], [70, "C-"], [69, "D+"], [67, "D+"], [66, "D"], [64, "D"],
+    [63, "D-"], [60, "D-"], [59, "E+"], [57, "E+"], [56, "E"], [54, "E"], [53, "E-"], [50, "E-"], [49.9, "U"], [0, "U"],
+  ];
+  for (const [percent, grade] of cases) assert.equal(gradeFor(percent, PRIMARY_GRADE_SCALE).grade, grade, `${percent}%`);
+  const school = [{ min: 50, grade: "P", remark: "Pass" }, { min: 0, grade: "F", remark: "Fail" }];
+  assert.deepEqual(scaleFor("secondary", school), school);
+  assert.equal(scaleFor("primary", school)[0].grade, "A");
+  // A primary class report: the average of the two half-term marks, graded on the primary scale.
+  const report = buildClassReport([1], [10], [{ studentId: 1, subjectId: 10, ca: 90, exam: 86, ca2: null }], { caMax: 40, examMax: 60 }, scaleFor("primary", school), "primary");
+  assert.deepEqual([report.students[0].subjects[0].percent, report.students[0].subjects[0].grade, report.students[0].grade], [88, "B+", "B+"]);
 });

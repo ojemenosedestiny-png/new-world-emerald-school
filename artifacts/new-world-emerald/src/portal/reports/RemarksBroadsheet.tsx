@@ -125,7 +125,7 @@ export function printableFor(ws: ReportWorkspace, term: ReportTerm, className: s
     studentName: st.name, studentId: st.studentId, className, term, subjects: ws.subjects,
     result: ws.results.find((r) => r.studentId === st.id) ?? { studentId: st.id, subjects: [], total: 0, average: null, grade: null, position: null, subjectsTaken: 0 },
     subjectStats: ws.subjectStats, classSize: ws.ranked, card: ws.cards.find((c) => c.studentId === st.id) ?? null,
-    gradingScale: ws.gradingScale, teacherName: ws.workflow?.teacherName, teacherSignature: ws.workflow?.teacherSignature, scheme: ws.scheme,
+    gradingScale: ws.classGradingScale, teacherName: ws.workflow?.teacherName, teacherSignature: ws.workflow?.teacherSignature, scheme: ws.scheme,
     principalName: ws.cardPrincipalName, principalSignature: ws.workflow?.status === "approved" || ws.workflow?.status === "published" ? ws.cardPrincipalSignature : null,
     directorName: ws.cardDirectorName, directorSignature: ws.workflow?.status === "approved" || ws.workflow?.status === "published" ? ws.cardDirectorSignature : null,
   }));
@@ -135,7 +135,7 @@ export function printableFor(ws: ReportWorkspace, term: ReportTerm, className: s
 export function broadsheetFor(ws: ReportWorkspace, term: ReportTerm, className: string): BroadsheetData {
   const signed = ws.workflow?.status === "approved" || ws.workflow?.status === "published";
   return {
-    className, term, subjects: ws.subjects, students: ws.students, results: ws.results, subjectStats: ws.subjectStats, gradingScale: ws.gradingScale, scheme: ws.scheme,
+    className, term, subjects: ws.subjects, students: ws.students, results: ws.results, subjectStats: ws.subjectStats, gradingScale: ws.classGradingScale, scheme: ws.scheme,
     teacherName: ws.workflow?.teacherName, teacherSignature: ws.workflow?.teacherSignature, principalName: ws.cardPrincipalName, principalSignature: signed ? ws.cardPrincipalSignature : null,
     directorName: ws.cardDirectorName, directorSignature: signed ? ws.cardDirectorSignature : null,
   };

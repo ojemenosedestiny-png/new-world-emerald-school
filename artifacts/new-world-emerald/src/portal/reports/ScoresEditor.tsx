@@ -39,7 +39,7 @@ export function ScoresEditor({ ws, term, locked: lockedByStatus }: { ws: ReportW
   const possible = schemePossible(term, ws.scheme);
   // Manual mode: the teacher may type a total and a grade; otherwise they come from CA + exam and the scale.
   const manual = ws.workflow?.mode === "manual";
-  const grades = new Set(ws.gradingScale.map((b) => b.grade.toUpperCase()));
+  const grades = new Set(ws.classGradingScale.map((b) => b.grade.toUpperCase()));
   const rows = ws.students.map((st) => {
     const d = { ...BLANK, ...draft[st.id] };
     const ca = parseScorePart(d.ca, term.caMax), ca2 = twoCa ? parseScorePart(d.ca2, term.ca2Max) : { value: null }, exam = parseScorePart(d.exam, term.examMax);
@@ -48,7 +48,7 @@ export function ScoresEditor({ ws, term, locked: lockedByStatus }: { ws: ReportW
     const gradeError = gradeText && !grades.has(gradeText) ? "Not on the grading scale" : undefined;
     const entered = ca.value !== null || ca2.value !== null || exam.value !== null || typed.value !== null;
     const total = typed.value ?? schemeTotal(ws.scheme, ca.value, ca2.value, exam.value);
-    const grade = gradeText || previewGrade(possible ? (total / possible) * 100 : 0, ws.gradingScale);
+    const grade = gradeText || previewGrade(possible ? (total / possible) * 100 : 0, ws.classGradingScale);
     const before = { ...BLANK, ...saved[st.id] };
     const dirty = before.ca !== d.ca || before.ca2 !== d.ca2 || before.exam !== d.exam || before.total !== d.total || before.grade !== d.grade || before.comment.trim() !== d.comment.trim();
     return { st, d, ca, ca2, exam, typed, gradeText, gradeError, entered, total, grade, dirty };

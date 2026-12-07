@@ -24,7 +24,7 @@ const ws = (over: Partial<ReportWorkspace> = {}, workflow: Partial<ReportWorkspa
   terms: [term], classes: [{ id: 7, name: "SS 1" }], canAdmin: false, termId: 3, classId: 7,
   subjects: [{ id: 10, classId: 7, name: "Mathematics", sortOrder: 0 }], students: [{ id: 1, studentId: "NWE-1", name: "Ada Obi" }],
   scores: [{ studentId: 1, subjectId: 10, ca: 30, exam: 30, total: null, grade: null }], cards: [], results: [], subjectStats: [], ranked: 1, released: false,
-  gradingScale: scale, principalName: "Mrs P. Principal", principalSignature: SIG, mySignature: SIG,
+  gradingScale: scale, classGradingScale: scale, principalName: "Mrs P. Principal", principalSignature: SIG, mySignature: SIG,
   workflow: { status: "draft", mode: "automatic", teacherName: "", teacherSignature: null, submittedAt: null, approvedBy: "", approvedAt: null, returnNote: "", ...workflow },
   ...over,
 }) as ReportWorkspace;

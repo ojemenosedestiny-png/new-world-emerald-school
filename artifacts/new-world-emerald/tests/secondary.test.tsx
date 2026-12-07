@@ -31,7 +31,7 @@ it("a subject teacher enters scores only for their own subject; the others are v
     terms: [term], classes: [{ id: 7, name: "SS 1" }], canAdmin: false, termId: 3, classId: 7,
     subjects: [{ id: 10, classId: 7, name: "Mathematics", sortOrder: 0, teacherId: 5 }, { id: 20, classId: 7, name: "English", sortOrder: 1, teacherId: null }],
     students: [{ id: 1, studentId: "NWE-1", name: "Ada Obi" }], scores: [], cards: [], results: [], subjectStats: [], ranked: 0, released: false,
-    gradingScale: [{ min: 50, grade: "P", remark: "Pass" }, { min: 0, grade: "F", remark: "Fail" }], principalName: "", principalSignature: null, mySignature: null,
+    gradingScale: [{ min: 50, grade: "P", remark: "Pass" }, { min: 0, grade: "F", remark: "Fail" }], classGradingScale: [{ min: 50, grade: "P", remark: "Pass" }, { min: 0, grade: "F", remark: "Fail" }], principalName: "", principalSignature: null, mySignature: null,
     workflow: { status: "draft", mode: "automatic", teacherName: "", teacherSignature: null, submittedAt: null, approvedBy: "", approvedAt: null, returnNote: "" },
     isClassTeacher: false, editableSubjectIds: [10], teachers: [],
   } as unknown as ReportWorkspace;

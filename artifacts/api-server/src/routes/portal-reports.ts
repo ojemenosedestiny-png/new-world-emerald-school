@@ -9,7 +9,7 @@ import { check, classAllowed, portalActor, staffOnly, studentOnly, type PortalAc
 import { classSection } from "../lib/principal";
 import { isHeadOfSchool, isSuperAdmin } from "../lib/website-admin";
 import { fixMessage, fixSubject } from "../lib/subject-fix";
-import { GRADE_SCALE, traitsProblem, buildClassReport, nextStatus, scaleProblem, schemeFor, schemeMaxima, schemePossible, signatureProblem, validScorePart, type GradeBand, type ResultScheme, type ResultStatus } from "../lib/report-cards";
+import { GRADE_SCALE, traitsProblem, buildClassReport, nextStatus, scaleFor, scaleProblem, schemeFor, schemeMaxima, schemePossible, signatureProblem, validScorePart, type GradeBand, type ResultScheme, type ResultStatus } from "../lib/report-cards";
 
 export const portalReportsRouter = Router();
 
@@ -101,14 +101,14 @@ async function classData(termId: number, classId: number) {
   const [workflow, settings] = await Promise.all([workflowRow(termId, classId), reportSettings()]);
   // Typed totals and grades count only when the class's results are in manual mode.
   const manual = workflow?.mode === "manual";
-  const report = buildClassReport(ids, subjects.map((s) => s.id), scores.map((s) => (manual ? s : { ...s, total: null, grade: null })), term, settings.gradingScale, scheme);
+  const report = buildClassReport(ids, subjects.map((s) => s.id), scores.map((s) => (manual ? s : { ...s, total: null, grade: null })), term, scaleFor(scheme, settings.gradingScale), scheme);
   const [principal, director] = await Promise.all([cardPrincipal(classId, workflow, settings), cardDirector()]);
   return { term, scheme, subjects, students, scores, cards, release, report, workflow, settings, principal, director };
 }
 
 /** A class's results for a term as the workspace shows them. */
 const classPayload = (d: Awaited<ReturnType<typeof classData>>) => ({
-  scheme: d.scheme, subjects: d.subjects, students: d.students,
+  scheme: d.scheme, classGradingScale: scaleFor(d.scheme, d.settings.gradingScale), subjects: d.subjects, students: d.students,
   scores: d.scores.map((s) => ({ studentId: s.studentId, subjectId: s.subjectId, ca: s.ca, ca2: s.ca2, exam: s.exam, comment: s.comment, total: s.total, grade: s.grade })),
   cards: d.cards.map(cardView), results: d.report.students, subjectStats: d.report.subjectStats, ranked: d.report.ranked, released: !!d.release,
   workflow: workflowView(d.workflow, !!d.release), cardPrincipalName: d.principal.name, cardPrincipalSignature: d.principal.signature,
@@ -143,7 +143,7 @@ portalReportsRouter.get("/reports/manage", async (req, res) => {
   const visible = [...new Set([...actor.classIds, ...taught.map((t) => t.classId)])];
   const classes = await db.select().from(portalClasses).where(actor.role === "admin" ? undefined : inArray(portalClasses.id, visible.length ? visible : [-1])).orderBy(asc(portalClasses.name));
   const settings = await reportSettings();
-  const empty = { subjects: [], students: [], scores: [], cards: [], results: [], subjectStats: [], ranked: 0, released: false, workflow: workflowView(undefined, false), isClassTeacher: false, editableSubjectIds: [] as number[], scheme: "secondary" as ResultScheme, cardPrincipalName: settings.principalName, cardPrincipalSignature: settings.principalSignature };
+  const empty = { classGradingScale: settings.gradingScale, subjects: [], students: [], scores: [], cards: [], results: [], subjectStats: [], ranked: 0, released: false, workflow: workflowView(undefined, false), isClassTeacher: false, editableSubjectIds: [] as number[], scheme: "secondary" as ResultScheme, cardPrincipalName: settings.principalName, cardPrincipalSignature: settings.principalSignature };
   const teachers = actor.role === "admin" ? (await db.select({ id: portalTeachers.id, name: portalTeachers.name }).from(portalTeachers).where(eq(portalTeachers.active, true)).orderBy(asc(portalTeachers.name))) : [];
   const base = {
     terms: terms.map(termView), classes: classes.map((c) => ({ id: c.id, name: c.name })), canAdmin: actor.role === "admin", termId: query.termId ?? null, classId: query.classId ?? null,
@@ -313,7 +313,7 @@ portalReportsRouter.post("/reports/manage", async (req, res) => {
         const possible = schemePossible(m, scheme);
         check(validScorePart(e.total, possible), `A typed total must be between 0 and ${possible}, in half marks.`);
         e.grade = e.grade?.trim().toUpperCase() || null;
-        check(!e.grade || scale.some((b) => b.grade.toUpperCase() === e.grade), "Use a grade from the school's grading scale.");
+        check(!e.grade || scaleFor(scheme, scale).some((b) => b.grade.toUpperCase() === e.grade), "Use a grade from the school's grading scale.");
         const key = e.studentId + ":" + e.subjectId;
         check(!seen.has(key), "Each student and subject may appear only once.");
         seen.add(key);
@@ -455,7 +455,7 @@ export async function publishedReportsFor(student: { id: number; classId: number
     reports.push({
       term: termView(d.term), scheme: d.scheme, subjects: d.subjects, result, subjectStats: d.report.subjectStats,
       classSize: d.report.ranked, card: card ? cardView(card) : null, releasedAt: release.releasedAt.toISOString(),
-      className: classNames.get(release.classId) ?? "", gradingScale: d.settings.gradingScale,
+      className: classNames.get(release.classId) ?? "", gradingScale: scaleFor(d.scheme, d.settings.gradingScale),
       teacherName: d.workflow?.teacherName ?? "", teacherSignature: d.workflow?.teacherSignature ?? null,
       principalName: d.principal.name, principalSignature: d.principal.signature,
       directorName: d.director.name, directorSignature: d.director.signature,

@@ -4199,6 +4199,21 @@ export type ReportWorkspaceGradingScaleItem = {
   remark: string;
 };
 
+export type ReportWorkspaceClassGradingScaleItem = {
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  min: number;
+  /**
+     * @minLength 1
+     * @maxLength 4
+     */
+  grade: string;
+  /** @maxLength 40 */
+  remark: string;
+};
+
 /**
  * primary (Year 1 to 6): First Half Term (ca) and Second Half Term (exam) out of 100, final = their average, no positions; secondary: CA + exam with positions
  */
@@ -4360,6 +4375,8 @@ export type ReportWorkspaceSubjectStatsItem = {
 export interface ReportWorkspace {
   workflow: ReportWorkspaceWorkflow;
   gradingScale: ReportWorkspaceGradingScaleItem[];
+  /** The grades this class's results use: the school's scale (gradingScale) for secondary classes, the fixed primary scale for primary classes */
+  classGradingScale: ReportWorkspaceClassGradingScaleItem[];
   principalName: string;
   /** @nullable */
   principalSignature: string | null;

@@ -29,7 +29,7 @@ const ws = {
   subjects: [{ id: 10, classId: 7, name: "Mathematics", sortOrder: 0, teacherId: null, teacherName: "Mrs Bisi" }],
   students: [{ id: 2, studentId: "NWE-2", name: "Zainab Bello" }, { id: 1, studentId: "NWE-1", name: "Ada Obi" }],
   scores: [{ studentId: 1, subjectId: 10, ca: 80, ca2: null, exam: 90, comment: "Well done", total: null, grade: null }],
-  cards: [], results, subjectStats: [{ subjectId: 10, average: 75.3, highest: 85, lowest: 65.5, entries: 2 }], ranked: 2, released: false, gradingScale: scale,
+  cards: [], results, subjectStats: [{ subjectId: 10, average: 75.3, highest: 85, lowest: 65.5, entries: 2 }], ranked: 2, released: false, gradingScale: scale, classGradingScale: scale,
   workflow: { status: "approved", mode: "automatic", teacherName: "Mrs Bisi", teacherSignature: null, submittedAt: null, approvedBy: "", approvedAt: null, returnNote: "" },
   principalName: "", principalSignature: null, cardPrincipalName: "Mrs Okafor", cardPrincipalSignature: null, mySignature: null, isClassTeacher: true, editableSubjectIds: null, teachers: [],
 } as unknown as ReportWorkspace;

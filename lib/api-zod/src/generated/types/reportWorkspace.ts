@@ -7,6 +7,7 @@
  */
 import type { ReportWorkspaceCardsItem } from './reportWorkspaceCardsItem';
 import type { ReportWorkspaceClassesItem } from './reportWorkspaceClassesItem';
+import type { ReportWorkspaceClassGradingScaleItem } from './reportWorkspaceClassGradingScaleItem';
 import type { ReportWorkspaceGradingScaleItem } from './reportWorkspaceGradingScaleItem';
 import type { ReportWorkspaceResultsItem } from './reportWorkspaceResultsItem';
 import type { ReportWorkspaceScheme } from './reportWorkspaceScheme';
@@ -21,6 +22,8 @@ import type { ReportWorkspaceWorkflow } from './reportWorkspaceWorkflow';
 export interface ReportWorkspace {
   workflow: ReportWorkspaceWorkflow;
   gradingScale: ReportWorkspaceGradingScaleItem[];
+  /** The grades this class's results use: the school's scale (gradingScale) for secondary classes, the fixed primary scale for primary classes */
+  classGradingScale: ReportWorkspaceClassGradingScaleItem[];
   principalName: string;
   /** @nullable */
   principalSignature: string | null;

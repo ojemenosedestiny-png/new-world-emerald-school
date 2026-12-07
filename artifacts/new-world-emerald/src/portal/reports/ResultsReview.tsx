@@ -31,9 +31,9 @@ export function ResultsReviewBody({ ws, term, className }: { ws: ReportWorkspace
   const averages = ranked.map((r) => r.average!);
   const classAverage = round1(averages.reduce((a, b) => a + b, 0) / averages.length);
   // A pass is any grade above the scale's lowest band.
-  const passMark = ws.gradingScale.length > 1 ? ws.gradingScale[ws.gradingScale.length - 2].min : 40;
+  const passMark = ws.classGradingScale.length > 1 ? ws.classGradingScale[ws.classGradingScale.length - 2].min : 40;
   const passed = averages.filter((a) => a >= passMark).length;
-  const grades = ws.gradingScale.map((b) => ({ grade: b.grade, count: ranked.filter((r) => r.grade === b.grade).length }));
+  const grades = ws.classGradingScale.map((b) => ({ grade: b.grade, count: ranked.filter((r) => r.grade === b.grade).length }));
   const most = Math.max(1, ...grades.map((g) => g.count));
   const subjectName = new Map(ws.subjects.map((s) => [s.id, s.name]));
   const html = selected ? reportCardsHtml(printableFor(ws, term, className, [selected])) : "";

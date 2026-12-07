@@ -206,10 +206,11 @@ schemas:
       name: { type: string }
   ReportWorkspace:
     type: object
-    required: [terms, classes, canAdmin, termId, classId, subjects, students, scores, cards, results, subjectStats, ranked, released, workflow, gradingScale, principalName, principalSignature, scheme, cardPrincipalName, cardPrincipalSignature, mySignature, isClassTeacher, editableSubjectIds, teachers]
+    required: [terms, classes, canAdmin, termId, classId, subjects, students, scores, cards, results, subjectStats, ranked, released, workflow, gradingScale, classGradingScale, principalName, principalSignature, scheme, cardPrincipalName, cardPrincipalSignature, mySignature, isClassTeacher, editableSubjectIds, teachers]
     properties:
       workflow: { $ref: "#/schemas/ReportWorkflow" }
       gradingScale: { type: array, items: { $ref: "#/schemas/GradeBand" } }
+      classGradingScale: { type: array, description: "The grades this class's results use: the school's scale (gradingScale) for secondary classes, the fixed primary scale for primary classes", items: { $ref: "#/schemas/GradeBand" } }
       principalName: { type: string }
       principalSignature: { type: [string, "null"] }
       scheme: { type: string, enum: [primary, secondary], description: "primary (Year 1 to 6): First Half Term (ca) and Second Half Term (exam) out of 100, final = their average, no positions; secondary: CA + exam with positions" }

@@ -28,6 +28,28 @@ export const GRADE_SCALE = [
 
 export type GradeBand = { min: number; grade: string; remark: string };
 
+/** Primary classes (Year 1 to Year 6) use this fixed scale; the office's scale (above) is for secondary classes. */
+export const PRIMARY_GRADE_SCALE: readonly GradeBand[] = [
+  { min: 94, grade: "A", remark: "Excellent" },
+  { min: 90, grade: "A-", remark: "Excellent" },
+  { min: 87, grade: "B+", remark: "Very good" },
+  { min: 84, grade: "B", remark: "Very good" },
+  { min: 80, grade: "B-", remark: "Very good" },
+  { min: 77, grade: "C+", remark: "Good" },
+  { min: 74, grade: "C", remark: "Good" },
+  { min: 70, grade: "C-", remark: "Good" },
+  { min: 67, grade: "D+", remark: "Fair" },
+  { min: 64, grade: "D", remark: "Fair" },
+  { min: 60, grade: "D-", remark: "Fair" },
+  { min: 57, grade: "E+", remark: "Pass" },
+  { min: 54, grade: "E", remark: "Pass" },
+  { min: 50, grade: "E-", remark: "Pass" },
+  { min: 0, grade: "U", remark: "Ungraded" },
+];
+/** The scale a class's results use: the fixed primary scale, or the school's (office-set) scale for secondary. */
+export const scaleFor = (scheme: ResultScheme, schoolScale: readonly GradeBand[]): GradeBand[] =>
+  (scheme === "primary" ? PRIMARY_GRADE_SCALE : schoolScale).map((b) => ({ ...b }));
+
 /** Grade for a percentage (0-100) on a scale ordered from the highest band down. */
 export function gradeFor(percent: number, scale: readonly GradeBand[] = GRADE_SCALE) {
   const band = scale.find((b) => percent >= b.min) ?? scale[scale.length - 1];
